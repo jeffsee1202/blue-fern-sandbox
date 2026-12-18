@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Tofu Cup — Full Execution Playbook (Order to Programming)</title>
+  <style>
+    :root {
+      --bg: #060a14;
+      --bg-card: rgba(16, 24, 42, 0.85);
+      --bg-code: #080d1a;
+      --border: rgba(56, 189, 248, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.42);
+      --text: #e6eefb;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --emerald: #34d399;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+    }
+
+    body {
+      background:
+        radial-gradient(900px 450px at 10% 0%, rgba(34, 211, 238, 0.10), transparent 60%),
+        radial-gradient(700px 450px at 90% 10%, rgba(52, 211, 153, 0.08), transparent 60%),
+        linear-gradient(180deg, #060a14 0%, #091020 55%, #060a14 100%);
+      min-height: 100vh;
+    }
+
+    /* Sticky Nav */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+      background: rgba(6, 10, 20, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: #fff;
+      text-decoration: none;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+
+    .nav-links a:hover { color: var(--cyan); }
+
+    .nav-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: var(--cyan) !important;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Progress Bar Banner */
+    .progress-bar-wrap {
+      margin: 26px 0 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .p-track {
+      flex: 1;
+      min-width: 220px;
+      height: 10px;
+      background: rgba(148, 163, 184, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .p-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      transition: width 0.25s ease;
+    }
+
+    header.hero {
+      padding: 40px 0 44px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 3.8vw, 3rem);
+      line-height: 1.15;
+      font-weight: 850;
+      margin-bottom: 14px;
+    }
+
+    .gradient {
+      background: linear-gradient(95deg, #fff 10%, #22d3ee 55%, #34d399 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p.lead {
+      font-size: 1.03rem;
+      color: var(--muted);
+      max-width: 860px;
+    }
+
+    section {
+      padding: 56px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .phase-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .phase-num {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      font-size: clamp(1.45rem, 2.5vw, 2rem);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    h3 {
+      font-size: 1.08rem;
+      font-weight: 750;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .duration-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card p, .card li { color: #cbd5e1; font-size: 0.91rem; }
+    .card ul, .card ol { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      margin: 16px 0;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.12); vertical-align: top; }
+    th { background: rgba(15, 23, 42, 0.95); color: var(--cyan); font-size: 0.77rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    tr:last-child td { border-bottom: none; }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Interactive Checklist */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .chk-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .chk-item:hover { border-color: var(--cyan); }
+    .chk-item.done { background: rgba(52, 211, 153, 0.08); border-color: rgba(52, 211, 153, 0.35); }
+    .chk-item.done span { text-decoration: line-through; color: var(--muted); }
+    .chk-item input { margin-top: 4px; width: 17px; height: 17px; accent-color: var(--emerald); cursor: pointer; flex-shrink: 0; }
+
+    /* Code Blocks */
+    .code-wrap {
+      position: relative;
+      margin: 14px 0;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: var(--bg-code);
+      overflow: hidden;
+    }
+
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 14px;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cyan);
+      font-family: "Cascadia Code", Consolas, monospace;
+    }
+
+    .copy-btn {
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 7px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: rgba(34, 211, 238, 0.26); color: #fff; }
+
+    pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #dbeafe;
+    }
+
+    .callout {
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      border-left: 4px solid var(--cyan);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-size: 0.9rem;
+      color: #dbeafe;
+    }
+
+    .callout-warn {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.32);
+      border-left-color: var(--amber);
+      color: #fef3c7;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .pill-cyan { background: rgba(34, 211, 238, 0.16); color: var(--cyan); }
+    .pill-emerald { background: rgba(52, 211, 153, 0.16); color: var(--emerald); }
+    .pill-amber { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
+    .pill-rose { background: rgba(251, 113, 133, 0.16); color: var(--rose); }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .reset-btn:hover { border-color: var(--rose); color: var(--rose); }
+
+    footer {
+      padding: 36px 0 56px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot"></span>
+        TOFU CUP // FULL EXECUTION PLAYBOOK
+      </a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-pill">← Visual Overview</a>
+        <a href="strategy_schools.html" class="nav-pill" style="background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.38); color:#fbbf24 !important;">Red Team &amp; Schools</a>
+        <a href="app_mvp.html" class="nav-pill" style="background:rgba(52,211,153,0.16); border-color:rgba(52,211,153,0.42); color:#34d399 !important;">📱 App MVP</a>
+        <a href="#p1">1. Ordering</a>
+        <a href="#p2">2. Wiring</a>
+        <a href="#p3">3. Mechanics</a>
+        <a href="#p4">4. Firmware</a>
+        <a href="#p5">5. App &amp; BYOC</a>
+        <a href="#p6">6. Road Tests</a>
+        <a href="#p7">7. Production</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" id="top">
+
+    <header class="hero">
+      <span class="tag">End-to-End Engineering Build Guide • MVP = 360° Cup + BYO Camera App</span>
+      <h1><span class="gradient">Full Execution Plan:</span><br />From Ordering Parts to Road-Ready Code</h1>
+      <p class="lead">
+        This step-by-step execution playbook takes you from placing your first DigiKey / LCSC / JLCPCB orders all the way to soldering, assembling the cup, flashing real-time <strong>ESP32-S3 fluid &amp; 360° auto-calibration firmware</strong>, building the <strong>Companion App with Phone/Dashcam/Tesla/GoPro sync</strong>, and testing in a real car. Check off tasks as you go — your progress saves automatically in your browser.
+      </p>
+
+      <div class="progress-bar-wrap">
+        <div style="font-size:0.86rem; font-weight:700;">
+          Build Progress: <span id="progCount" style="color:var(--emerald);">0 / 0</span> Tasks Completed (<span id="progPct">0%</span>)
+        </div>
+        <div class="p-track"><div class="p-fill" id="progFill"></div></div>
+        <button class="reset-btn" onclick="resetProgress()">Reset Checkboxes</button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- PHASE 1: ORDERING PARTS & TOOLS -->
+    <!-- =================================================================== -->
+    <section id="p1">
+      <div class="phase-header">
+        <div>
+          <div class="phase-num">Phase 1 • Weeks 1–2</div>
+          <h2>Exact Shopping Cart, Ordering &amp; Fabrication Specs</h2>
+        </div>
+        <span class="duration-pill">MVP Prototype Budget: ~$135 – $195 (All-In with Breakouts)</span>
+      </div>
+
+      <p style="color:var(--muted); margin-bottom:14px;">
+        Order <strong>breakout boards</strong> first (not bare microscopic QFN chips) so you can validate wiring and firmware on your desk immediately without waiting on custom rigid PCB debugging. Order the custom <strong>Flex LED strip</strong> and <strong>3D-printed enclosure</strong> in parallel so everything arrives together.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order Group</th>
+              <th>Exact Item to Order</th>
+              <th>Qty</th>
+              <th>Est. Cost</th>
+              <th>Where to Order &amp; Critical Spec Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill pill-cyan">Electronics 1</span></td>
+              <td><strong>ESP32-S3-DevKitC-1-N16R8</strong></td>
+              <td>2</td>
+              <td>$16 – $20</td>
+              <td><a href="https://www.mouser.com/c/?q=ESP32-S3-DevKitC-1-N16R8" target="_blank">Mouser</a> / <a href="https://www.digikey.com/en/products/result?keywords=ESP32-S3-DevKitC-1" target="_blank">DigiKey</a> — Buy 2 (1 for bench, 1 spare). Ensure <strong>16MB Flash + 8MB Octal PSRAM</strong>.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-cyan">Electronics 2</span></td>
+              <td><strong>ICM-42688-P 6-Axis IMU Breakout (SPI/I2C)</strong></td>
+              <td>2</td>
+              <td>$18 – $35</td>
+              <td><a href="https://www.digikey.com/en/products/result?keywords=ICM-42688-P" target="_blank">DigiKey</a> / AliExpress (Mikroe / SparkFun / TDK eval) — Must expose <code>CS, SCK, MISO, MOSI, INT1</code> for 1 kHz SPI.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-cyan">Electronics 3</span></td>
+              <td><strong>SparkFun Qwiic MMC5983MA Magnetometer</strong></td>
+              <td>1</td>
+              <td>$13</td>
+              <td><a href="https://www.sparkfun.com/search/results?term=MMC5983MA" target="_blank">SparkFun</a> / DigiKey — Used to detect physical cup twisting inside the cupholder.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-cyan">Electronics 4</span></td>
+              <td><strong>SparkFun GNSS Breakout — u-blox MAX-M10S</strong> + Active/Ceramic Antenna</td>
+              <td>1</td>
+              <td>$45 – $50</td>
+              <td><a href="https://www.sparkfun.com/search/results?term=MAX-M10S" target="_blank">SparkFun</a> / DigiKey — Supports 10 Hz GNSS via UART/I2C + PPS output.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-emerald">360° Display</span></td>
+              <td><strong>Option A (Fastest): 8×32 Flexible WS2812B Matrix</strong> (or <strong>Custom 64×20 WS2812B-2020 Flex PCB</strong>)</td>
+              <td>1–2</td>
+              <td>$15 (off-shelf)<br />$50 (JLCPCB custom)</td>
+              <td>For instant bench testing, grab an <a href="https://www.aliexpress.com/w/wholesale-8x32-flexible-ws2812b-eco.html" target="_blank">8×32 flexible WS2812B panel</a> (~$12) OR order a 230×72 mm polyimide FPC at <a href="https://jlcpcb.com/capabilities/flex-pcb-capabilities" target="_blank">JLCPCB Flex</a> with <strong>WS2812B-2020</strong> LEDs from <a href="https://www.lcsc.com/search?q=WS2812B-2020" target="_blank">LCSC</a>.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-rose">Power &amp; Glue</span></td>
+              <td><strong>74AHCT125 Level Shifter</strong>, <strong>330Ω Resistor</strong>, <strong>1000µF 10V Cap</strong>, <strong>5.5V 5F Supercapacitor</strong>, <strong>10kΩ NTC Thermistor</strong>, <strong>USB-C 5V/3A Car PD Adapter</strong></td>
+              <td>Kit</td>
+              <td>$18 – $25</td>
+              <td><a href="https://www.mouser.com/" target="_blank">Mouser</a> / <a href="https://www.digikey.com/" target="_blank">DigiKey</a> / <a href="https://www.lcsc.com/" target="_blank">LCSC</a> — The <code>74AHCT125</code> cleanly boosts ESP32's 3.3V data signal to 5V for flicker-free WS2812B LEDs!</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-amber">Mechanical Fab</span></td>
+              <td><strong>3D-Printed ASA Base &amp; Core</strong> + <strong>SLA Frosted Clear Resin Diffuser Sleeve</strong> + <strong>1 mm Thermal Silicone Pad</strong> + <strong>Adhesive Silicone Grip Strips</strong></td>
+              <td>1 set</td>
+              <td>$30 – $55</td>
+              <td>Upload STEP/STL to <a href="https://jlc3dp.com/" target="_blank">JLC3DP</a> (select <strong>Black ASA</strong> for base/core and <strong>UTR-8100 / Clear Resin Matte Frosted</strong> for outer sleeve).</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-emerald">Optional Car Bus</span></td>
+              <td><strong>Vgate vLinker MC+ BLE</strong> or <strong>OBDLink CX</strong></td>
+              <td>1</td>
+              <td>$45 – $80</td>
+              <td><a href="https://www.vgatemall.com/" target="_blank">Vgate</a> / <a href="https://www.obdlink.com/products/obdlink-cx/" target="_blank">OBDLink</a> — Plugs into your car's OBD-II port for VIN auto-car detection + pedal/RPM data.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <strong>Required Bench Tools (If You Don't Have Them Yet):</strong> Temperature-controlled soldering iron (Pinecil / TS101, ~$35), 63/37 leaded or SAC305 rosin-core solder, 22 AWG silicone wire (for 5V power) + 28 AWG wire (for signals), digital multimeter, USB-C data cable, and hot-melt / neutral-cure silicone adhesive.
+      </div>
+
+      <div class="checklist">
+        <label class="chk-item"><input type="checkbox" data-id="p1-1" /><span>Order ESP32-S3-DevKitC-1-N16R8 (×2), ICM-42688-P IMU breakout (×2), MMC5983MA, and u-blox MAX-M10S GNSS breakout</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p1-2" /><span>Order power/signal glue parts (74AHCT125 level shifter, 330Ω resistor, 1000µF cap, 5.5V 5F supercap, 10kΩ NTC thermistor, USB-C 5V/3A car charger)</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p1-3" /><span>Order flexible LED wrap display (off-the-shelf 8×32 flexible matrix for week-1 test, or custom JLCPCB 64×20 WS2812B-2020 flex PCB)</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p1-4" /><span>Submit CAD files to JLC3DP for Black ASA inner chassis/base + Frosted Clear SLA outer diffuser sleeve</span></label>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PHASE 2: PIN-BY-PIN WIRING & SCHEMATIC -->
+    <!-- =================================================================== -->
+    <section id="p2">
+      <div class="phase-header">
+        <div>
+          <div class="phase-num">Phase 2 • Week 3</div>
+          <h2>Pin-by-Pin Hardware Wiring &amp; Electrical Architecture</h2>
+        </div>
+        <span class="duration-pill">Bench Bring-Up • 2–3 Days</span>
+      </div>
+
+      <p style="color:var(--muted); margin-bottom:16px;">
+        Wire everything on a breadboard first before putting it inside the cup. Keep the <strong>ICM-42688-P on dedicated high-speed SPI2</strong> (10 MHz) so you can sample at a clean 1,000 Hz without sharing the slower I2C bus with the magnetometer.
+      </p>
+
+      <!-- Clean Inline SVG Wiring Diagram -->
+      <div class="card" style="overflow-x:auto; margin-bottom:18px;">
+        <h3 style="margin-bottom:14px;">ESP32-S3 Prototype Wiring Diagram</h3>
+        <svg viewBox="0 0 1140 390" style="width:100%; min-width:860px; height:auto; display:block;" xmlns="http://www.w3.org/2000/svg">
+          <!-- Center ESP32-S3 (wide 460px box for clean pin spacing) -->
+          <rect x="340" y="28" width="460" height="330" rx="16" fill="#0d172c" stroke="#22d3ee" stroke-width="2.2" />
+          <text x="570" y="58" fill="#22d3ee" font-size="14.5" font-weight="800" text-anchor="middle">ESP32-S3-DevKitC-1 (N16R8)</text>
+          <text x="570" y="78" fill="#94a3b8" font-size="11.5" text-anchor="middle">Dual-Core 240MHz • BLE 5.0 + Wi-Fi • Core 1 Real-Time / Core 0 Comms</text>
+          <line x1="570" y1="96" x2="570" y2="342" stroke="rgba(148,163,184,0.18)" stroke-dasharray="4,4" />
+
+          <!-- Left Pins -->
+          <text x="358" y="120" fill="#e2e8f0" font-size="11.5" font-family="monospace">GPIO 10 (SPI2 CS)</text>
+          <text x="358" y="140" fill="#e2e8f0" font-size="11.5" font-family="monospace">GPIO 11/13 (MOSI/MISO)</text>
+          <text x="358" y="160" fill="#e2e8f0" font-size="11.5" font-family="monospace">GPIO 12/14 (SCK/INT1)</text>
+
+          <text x="358" y="218" fill="#a7f3d0" font-size="11.5" font-family="monospace">GPIO 8 (I2C SDA)</text>
+          <text x="358" y="238" fill="#a7f3d0" font-size="11.5" font-family="monospace">GPIO 9 (I2C SCL)</text>
+
+          <text x="358" y="294" fill="#fde68a" font-size="11.5" font-family="monospace">GPIO 17 (UART1 TX)</text>
+          <text x="358" y="314" fill="#fde68a" font-size="11.5" font-family="monospace">GPIO 18 (UART1 RX)</text>
+          <text x="358" y="334" fill="#fde68a" font-size="11.5" font-family="monospace">GPIO 21 (GNSS PPS)</text>
+
+          <!-- Right Pins -->
+          <text x="782" y="122" fill="#67e8f9" font-size="11.5" font-family="monospace" text-anchor="end">GPIO 4 (LED RMT DATA)</text>
+          <text x="782" y="144" fill="#67e8f9" font-size="11.5" font-family="monospace" text-anchor="end">GPIO 5 (LED CH2 PARALLEL*)</text>
+
+          <text x="782" y="218" fill="#fda4af" font-size="11.5" font-family="monospace" text-anchor="end">5V / GND (USB-C / Buck)</text>
+          <text x="782" y="238" fill="#fda4af" font-size="11.5" font-family="monospace" text-anchor="end">GPIO 6 (PWR LOSS SENSE)</text>
+
+          <text x="782" y="304" fill="#cbd5e1" font-size="11.5" font-family="monospace" text-anchor="end">GPIO 1 (ADC NTC TEMP)</text>
+          <text x="782" y="324" fill="#cbd5e1" font-size="11.5" font-family="monospace" text-anchor="end">GPIO 2 (USER BUTTON)</text>
+
+          <!-- Left Boxes -->
+          <rect x="16" y="92" width="256" height="84" rx="12" fill="#0d1424" stroke="#38bdf8" stroke-width="1.8" />
+          <text x="144" y="116" fill="#38bdf8" font-size="12.5" font-weight="800" text-anchor="middle">ICM-42688-P (6-Axis IMU)</text>
+          <text x="144" y="136" fill="#cbd5e1" font-size="11" text-anchor="middle">3.3V • SPI 10MHz • 1000Hz DRDY</text>
+          <text x="144" y="156" fill="#94a3b8" font-size="10.5" text-anchor="middle">Rigidly bolted to cup base center</text>
+          <line x1="272" y1="134" x2="340" y2="134" stroke="#38bdf8" stroke-width="2" />
+
+          <rect x="16" y="192" width="256" height="68" rx="12" fill="#0d1424" stroke="#34d399" stroke-width="1.8" />
+          <text x="144" y="216" fill="#34d399" font-size="12.5" font-weight="800" text-anchor="middle">MMC5983MA Magnetometer</text>
+          <text x="144" y="236" fill="#cbd5e1" font-size="11" text-anchor="middle">3.3V • I2C 400kHz (Addr 0x30)</text>
+          <text x="144" y="251" fill="#94a3b8" font-size="10.5" text-anchor="middle">Detects accidental cup twist</text>
+          <line x1="272" y1="226" x2="340" y2="226" stroke="#34d399" stroke-width="2" />
+
+          <rect x="16" y="276" width="256" height="78" rx="12" fill="#0d1424" stroke="#f59e0b" stroke-width="1.8" />
+          <text x="144" y="300" fill="#f59e0b" font-size="12.5" font-weight="800" text-anchor="middle">u-blox MAX-M10S (10Hz GNSS)</text>
+          <text x="144" y="320" fill="#cbd5e1" font-size="11" text-anchor="middle">3.3V • UART 115200 baud (UBX)</text>
+          <text x="144" y="338" fill="#94a3b8" font-size="10.5" text-anchor="middle">Top-mounted ceramic patch antenna</text>
+          <line x1="272" y1="312" x2="340" y2="312" stroke="#f59e0b" stroke-width="2" />
+
+          <!-- Right Boxes -->
+          <rect x="868" y="88" width="256" height="92" rx="12" fill="#0d1424" stroke="#22d3ee" stroke-width="1.8" />
+          <text x="996" y="112" fill="#22d3ee" font-size="12.5" font-weight="800" text-anchor="middle">360° Flexible LED Matrix</text>
+          <text x="996" y="132" fill="#cbd5e1" font-size="11" text-anchor="middle">74AHCT125 (3.3V→5V) + 330Ω Res</text>
+          <text x="996" y="150" fill="#cbd5e1" font-size="11" text-anchor="middle">5V Power + 1000µF Bulk Capacitor</text>
+          <text x="996" y="168" fill="#94a3b8" font-size="10.5" text-anchor="middle">*Split into 2 parallel channels for 60+ FPS</text>
+          <line x1="800" y1="132" x2="868" y2="132" stroke="#22d3ee" stroke-width="2" />
+
+          <rect x="868" y="196" width="256" height="78" rx="12" fill="#0d1424" stroke="#fb7185" stroke-width="1.8" />
+          <text x="996" y="220" fill="#fb7185" font-size="12.5" font-weight="800" text-anchor="middle">Automotive 5V Power &amp; Supercap</text>
+          <text x="996" y="240" fill="#cbd5e1" font-size="11" text-anchor="middle">USB-C 5V/3A → Schottky → 5.5V 5F Cap</text>
+          <text x="996" y="258" fill="#94a3b8" font-size="10.5" text-anchor="middle">PWR_LOSS pin triggers graceful log save</text>
+          <line x1="800" y1="228" x2="868" y2="228" stroke="#fb7185" stroke-width="2" />
+
+          <rect x="868" y="290" width="256" height="64" rx="12" fill="#0d1424" stroke="#94a3b8" stroke-width="1.6" />
+          <text x="996" y="314" fill="#e2e8f0" font-size="12" font-weight="800" text-anchor="middle">NTC Thermistor + Mode Button</text>
+          <text x="996" y="334" fill="#94a3b8" font-size="10.5" text-anchor="middle">Auto-dims LEDs if aluminum core &gt; 60°C</text>
+          <line x1="800" y1="316" x2="868" y2="316" stroke="#94a3b8" stroke-width="2" />
+        </svg>
+      </div>
+
+      <div class="callout callout-warn">
+        <strong>Critical Electrical Safety Tip (Do NOT Skip!):</strong> Never power 256–1,280 WS2812B LEDs <em>through</em> the ESP32-S3's tiny onboard USB diode! Run thick 22 AWG 5V &amp; GND wires directly from your USB-C 5V/3A breakout/buck to BOTH the LED strip power rails (with a 1000µF cap across 5V/GND) and the ESP32's 5V pin in parallel, and cap LED brightness in software to <strong>35% max</strong> (~1.8A total).
+      </div>
+
+      <div class="checklist">
+        <label class="chk-item"><input type="checkbox" data-id="p2-1" /><span>Wire ICM-42688-P to ESP32-S3 SPI2 (GPIO 10–14) and verify WHO_AM_I register returns <code>0x47</code></span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p2-2" /><span>Wire MMC5983MA to I2C0 (GPIO 8/9) and verify device responds at address <code>0x30</code></span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p2-3" /><span>Wire u-blox MAX-M10S to UART1 (GPIO 17/18), configure UBX 10 Hz output, and verify outdoor GPS fix</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p2-4" /><span>Wire flexible LED matrix via 74AHCT125 + 330Ω resistor + 1000µF bulk cap; run rainbow test at 25% brightness</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p2-5" /><span>Wire 5.5V 5F supercapacitor + Schottky diode + GPIO 6 power-loss divider; verify unplugging USB gives ≥ 2 seconds to save flash logs</span></label>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PHASE 3: MECHANICAL DESIGN & ASSEMBLY -->
+    <!-- =================================================================== -->
+    <section id="p3">
+      <div class="phase-header">
+        <div>
+          <div class="phase-num">Phase 3 • Week 4</div>
+          <h2>Mechanical Dimensions, Thermal Core &amp; Cup Assembly</h2>
+        </div>
+        <span class="duration-pill">CAD &amp; Physical Build • 4–5 Days</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Exact Mechanical Target Dimensions</h3>
+          <ul>
+            <li><strong>Outer Diffuser Diameter:</strong> <code>78.0 mm</code> (fits 95%+ of standard car cupholders)</li>
+            <li><strong>Total Height:</strong> <code>122.0 mm</code> (short enough to sit cleanly under dashboards without hitting climate controls)</li>
+            <li><strong>Inner Aluminum / ASA LED Drum OD:</strong> <code>73.0 mm</code> (radius 36.5 mm → circumference <code>229.3 mm</code>)</li>
+            <li><strong>Diffuser Air Gap:</strong> <code>1.5 mm</code> between LED tops and frosted outer wall (eliminates harsh LED hotspots!)</li>
+            <li><strong>Bottom Locking Base Diameter:</strong> <code>66.0 mm</code> solid ASA core + 8 radial flexible silicone grip fins expanding out to <code>86.0 mm</code></li>
+            <li><strong>USB-C Cable Exit:</strong> Recessed right-angle bottom-side notch so the cable routes cleanly out of the cupholder without pinching</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Assembly Rules for Accurate Sensor Data</h3>
+          <ol>
+            <li><strong>Zero Wobble on the IMU:</strong> Screw the ICM-42688-P breakout rigidly to the flat bottom ASA chassis plate using M2 brass standoffs (never foam tape—foam adds resonant vibration lag!).</li>
+            <li><strong>Keep GNSS Antenna at the Very Top:</strong> Mount the MAX-M10S ceramic patch antenna facing straight up inside the top lid (above the aluminum heat core, never shielded underneath metal!).</li>
+            <li><strong>Thermal Pad Under Flex LEDs:</strong> Wrap a 0.5 mm thermally conductive silicone sheet around the inner cylinder before adhering the flexible LED strip, and tape the 10kΩ NTC thermistor to the back of the strip.</li>
+            <li><strong>Magnetometer Spacing:</strong> Keep the MMC5983MA at least 15–20 mm away from high-current 5V LED power return traces so LED current changes don't skew magnetic readings.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="checklist">
+        <label class="chk-item"><input type="checkbox" data-id="p3-1" /><span>Dry-fit electronics stack inside the 3D-printed ASA core and confirm zero cable pinch</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p3-2" /><span>Wrap flexible LED matrix cleanly around the 73 mm drum and verify pixel column 0 meets column N-1 seamlessly</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p3-3" /><span>Mount GNSS patch antenna at top cap and verify fast satellite lock inside your parked car</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p3-4" /><span>Attach silicone locking fins and test cupholder grip during brisk parking-lot turns (confirm zero twist)</span></label>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PHASE 4: FIRMWARE PROGRAMMING (ESP32-S3) -->
+    <!-- =================================================================== -->
+    <section id="p4">
+      <div class="phase-header">
+        <div>
+          <div class="phase-num">Phase 4 • Weeks 5–6</div>
+          <h2>ESP32-S3 Firmware Architecture &amp; Core Code</h2>
+        </div>
+        <span class="duration-pill">PlatformIO (C++ / FreeRTOS) • 2 Weeks</span>
+      </div>
+
+      <p style="color:var(--muted); margin-bottom:16px;">
+        Use <strong>PlatformIO + Arduino/ESP-IDF framework</strong> on VS Code. Split workloads cleanly across the ESP32-S3's two cores so Bluetooth/Wi-Fi spikes never cause frame drops in the LED water animation or jitter in the 1,000 Hz IMU sampler:
+      </p>
+
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="card">
+          <h3>Core 1 — Hard Real-Time Loop</h3>
+          <ul>
+            <li><strong>Task A (1000 Hz, Priority 5):</strong> Read ICM-42688-P via SPI2 DMA → apply 2nd-order Butterworth low-pass filter (cutoff 12 Hz to strip engine/road buzz) → compute jerk (<em>da/dt</em>).</li>
+            <li><strong>Task B (60 Hz, Priority 4):</strong> Run 360° Auto-Calibration + Lever-Arm CoG compensation → step 2-mode cylindrical fluid slosh solver → detect spill events → push frame buffer to FastLED/RMT DMA.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Core 0 — Connectivity &amp; Logging</h3>
+          <ul>
+            <li><strong>Task C (10 Hz, Priority 3):</strong> Parse u-blox MAX-M10S UBX NAV-PVT packets (speed, heading, UTC timestamp, lat/lon) + read MMC5983MA twist monitor + NTC temperature dimmer.</li>
+            <li><strong>Task D (50 Hz, Priority 2):</strong> Pack 24-byte binary telemetry struct → send BLE GATT notifications to Companion App + write ring-buffer log to LittleFS/SD flash (flushed immediately on <code>PWR_LOSS</code> interrupt).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Code Block 1: platformio.ini -->
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>1. platformio.ini — Project Setup &amp; Dependencies</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+<pre>[env:esp32-s3-tofucup]
+platform = espressif32
+board = esp32-s3-devkitc-1
+framework = arduino
+monitor_speed = 115200
+board_build.arduino.memory_type = qio_opi
+build_flags =
+    -DBOARD_HAS_PSRAM
+    -DCORE_DEBUG_LEVEL=1
+lib_deps =
+    fastled/FastLED@^3.7.0
+    sparkfun/SparkFun u-blox GNSS v3@^3.1.0
+    sparkfun/SparkFun MMC5983MA Magnetometer Arduino Library@^1.1.2
+    h2zero/NimBLE-Arduino@^1.4.2</pre>
+      </div>
+
+      <!-- Code Block 2: Auto-Calibration & Lever Arm Math -->
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>2. include/auto_calib.h — 360° Auto-Calibration &amp; CoG Lever-Arm Compensation</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+<pre>#pragma once
+#include &lt;math.h&gt;
+
+struct Vec3 { float x, y, z; };
+
+class CupAutoCalibrator {
+public:
+  // Rotation matrix elements aligning cup frame -&gt; level horizontal frame (pitch/roll)
+  Vec3 gUnit = {0, 0, 1};
+  float yawOffsetRad = 0.0f;       // Learned angle from Cup X+ to Car Forward
+  bool tiltLocked = false;
+  bool yawLocked = false;
+  float forwardAccSumX = 0, forwardAccSumY = 0;
+  int forwardSamples = 0;
+
+  // Vehicle cupholder offset from CoG in meters (set from App Car Model DB)
+  Vec3 leverArm = {0.25f, 0.0f, 0.12f};
+
+  // STEP 1: Call while stationary (GNSS speed &lt; 0.3 m/s and low gyro variance)
+  void updateGravityAtRest(Vec3 accRaw) {
+    const float alpha = tiltLocked ? 0.01f : 0.15f;
+    gUnit.x = gUnit.x * (1 - alpha) + accRaw.x * alpha;
+    gUnit.y = gUnit.y * (1 - alpha) + accRaw.y * alpha;
+    gUnit.z = gUnit.z * (1 - alpha) + accRaw.z * alpha;
+    float norm = sqrtf(gUnit.x*gUnit.x + gUnit.y*gUnit.y + gUnit.z*gUnit.z);
+    if (norm &gt; 0.5f) { gUnit.x /= norm; gUnit.y /= norm; gUnit.z /= norm; tiltLocked = true; }
+  }
+
+  // STEP 2: Call during driving with GNSS speed (m/s) and straight-line accel/brake
+  void updateYawCalibration(Vec3 accLevel, float gyroZ_rad, float gnssSpeedMs, float gnssAccelMs2) {
+    // Detect clean straight acceleration (&gt; +1.5 m/s^2) or straight braking (&lt; -1.8 m/s^2)
+    if (fabsf(gyroZ_rad) &lt; 0.035f &amp;&amp; gnssSpeedMs &gt; 2.0f &amp;&amp; fabsf(gnssAccelMs2) &gt; 1.5f) {
+      float sign = (gnssAccelMs2 &gt; 0) ? 1.0f : -1.0f;
+      forwardAccSumX += accLevel.x * sign;
+      forwardAccSumY += accLevel.y * sign;
+      forwardSamples++;
+      if (forwardSamples &gt;= 25) {
+        yawOffsetRad = atan2f(forwardAccSumY, forwardAccSumX);
+        yawLocked = true;
+      }
+    }
+  }
+
+  // STEP 3: Rotate to Car Frame (Forward = X, Left = Y) &amp; subtract Lever-Arm effect
+  void toCarCoG(Vec3 accLevel, Vec3 omega, Vec3 alphaAng, float &amp;outLonG, float &amp;outLatG) {
+    float c = cosf(-yawOffsetRad), s = sinf(-yawOffsetRad);
+    float aCupX = accLevel.x * c - accLevel.y * s; // Forward (m/s^2)
+    float aCupY = accLevel.x * s + accLevel.y * c; // Left (m/s^2)
+
+    // Lever-arm subtraction: a_CoG = a_cup - (alpha x r) - omega x (omega x r)
+    float corX = -(alphaAng.y * leverArm.z - alphaAng.z * leverArm.y)
+                 + (omega.z * omega.z * leverArm.x);
+    float corY = -(alphaAng.z * leverArm.x - alphaAng.x * leverArm.z)
+                 + (omega.z * omega.z * leverArm.y);
+
+    outLonG = (aCupX + corX) / 9.80665f;
+    outLatG = (aCupY + corY) / 9.80665f;
+  }
+};</pre>
+      </div>
+
+      <!-- Code Block 3: Cylindrical Fluid Physics + LED Mapper -->
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>3. include/fluid_physics.h — 60 FPS Cylindrical Slosh Solver &amp; Spill Detector</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+<pre>#pragma once
+#include &lt;math.h&gt;
+
+class CylindricalWaterSim {
+public:
+  float waterLevel = 0.82f;   // Takumi default fill (0.0 .. 1.0)
+  float sloshX = 0, sloshY = 0, velX = 0, velY = 0;
+  float prevLon = 0, prevLat = 0;
+  uint16_t spillCount = 0;
+  float spillCooldown = 0;
+
+  // Step at 60 Hz (dt = 0.01667f)
+  bool step(float lonG, float latG, float dt, float &amp;outJerkMag) {
+    float jLon = (lonG - prevLon) / dt;
+    float jLat = (latG - prevLat) / dt;
+    prevLon = lonG; prevLat = latG;
+    outJerkMag = sqrtf(jLon*jLon + jLat*jLat);
+
+    // Damped spring-mass slosh model (~3.2 Hz natural frequency of a 75mm cup)
+    const float k = 32.0f, damping = 3.4f;
+    float targetX = -latG * 0.24f - jLat * 0.022f;
+    float targetY = -lonG * 0.24f - jLon * 0.022f;
+
+    velX += (k * (targetX - sloshX) - damping * velX) * dt;
+    velY += (k * (targetY - sloshY) - damping * velY) * dt;
+    sloshX += velX * dt;
+    sloshY += velY * dt;
+
+    if (spillCooldown &gt; 0) spillCooldown -= dt;
+    float peak = waterLevel + sqrtf(sloshX*sloshX + sloshY*sloshY);
+    if (peak &gt; 0.99f &amp;&amp; spillCooldown &lt;= 0 &amp;&amp; waterLevel &gt; 0.25f) {
+      spillCount++;
+      waterLevel -= 0.035f;
+      spillCooldown = 0.45f;
+      return true; // Trigger spill event flag to BLE + flash red rim!
+    }
+    return false;
+  }
+
+  // Height (0..1) at LED column angle theta (0 = Car Front, +PI/2 = Right)
+  float heightAt(float theta, float timeSec) const {
+    float tilt = sloshY * cosf(theta) + sloshX * sinf(theta);
+    float ripple = 0.018f * sinf(theta * 4.0f + timeSec * 12.0f);
+    float h = waterLevel + tilt + ripple;
+    return fmaxf(0.05f, fminf(1.0f, h));
+  }
+};</pre>
+      </div>
+
+      <!-- Code Block 4: Compact Binary BLE Packet -->
+      <div class="code-wrap">
+        <div class="code-head">
+          <span>4. include/ble_protocol.h — 24-Byte Binary Telemetry Packet (50–100 Hz over NimBLE)</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+<pre>#pragma once
+#include &lt;stdint.h&gt;
+
+// Packed 24-byte struct fits easily in a single BLE 5.0 notification packet!
+struct __attribute__((packed)) TofuTelemetryPacket {
+  uint32_t utcMsOfDay;   // Synchronized from u-blox MAX-M10S GNSS (crucial for camera sync!)
+  int16_t  lonG_mG;      // Longitudinal G in milli-G (e.g., -520 = -0.52G braking)
+  int16_t  latG_mG;      // Lateral G in milli-G (+right / -left)
+  uint16_t jerk_mGs;     // Instant jerk magnitude (milli-G/s)
+  uint16_t speed_cmps;   // Vehicle speed in cm/s
+  int16_t  yawOffsetDeg; // Auto-calibrated cup rotation offset (-180..+180)
+  uint8_t  waterPct;     // Remaining water 0..100%
+  uint8_t  flags;        // bit0=SPILL, bit1=TILT_LOCK, bit2=YAW_LOCK, bit3=TWIST_WARN
+  int32_t  latE7;        // Latitude * 1e7 (compact GPS pin)
+  int32_t  lonE7;        // Longitude * 1e7
+};</pre>
+      </div>
+
+      <div class="checklist">
+        <label class="chk-item"><input type="checkbox" data-id="p4-1" /><span>Set up PlatformIO project with NimBLE, FastLED, and SparkFun u-blox/MMC5983MA libraries</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p4-2" /><span>Implement Core 1 1,000 Hz SPI IMU reader + 12 Hz Butterworth low-pass filter</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p4-3" /><span>Implement 60 FPS cylindrical fluid physics &amp; map columns cleanly around the 360° wrap using <code>yawOffsetRad</code></span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p4-4" /><span>Implement 3-stage 360° auto-calibration + magnetometer cup-twist detector + thermal LED dimming</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p4-5" /><span>Implement 24-byte NimBLE telemetry streamer + flash ring-buffer log flushed on supercap <code>PWR_LOSS</code></span></label>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PHASE 5: COMPANION APP & BYO CAMERA SYNC -->
+    <!-- =================================================================== -->
+    <section id="p5">
+      <div class="phase-header">
+        <div>
+          <div class="phase-num">Phase 5 • Weeks 7–10</div>
+          <h2>Companion App, BYO Camera Sync &amp; AI Driving Coach</h2>
+        </div>
+        <span class="duration-pill">Flutter (iOS + Android) • 3–4 Weeks</span>
+      </div>
+
+      <p style="color:var(--muted); margin-bottom:16px;">
+        Build one cross-platform codebase in <strong>Flutter</strong> (packages: <code>flutter_blue_plus</code> for Cup + OBD-II BLE, <code>camera</code> for native phone dashcam, <code>ffmpeg_kit_flutter</code> for clip slicing/overlay, <code>flutter_map</code> / Mapbox for GPS pins).
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Car Profile &amp; OBD-II Module</h3>
+          <ul>
+            <li>Connects to Cup GATT Service + optional BLE OBD-II (<code>OBDLink CX</code> / <code>vLinker MC+</code>).</li>
+            <li>Reads <strong>VIN</strong> (OBD Mode <code>09 02</code>) → looks up Make/Model/Wheelbase/CoG in local JSON database.</li>
+            <li>User taps cupholder position → app writes <code>leverArm(x,y,z)</code> to Cup over BLE.</li>
+            <li>Polls RPM (<code>01 0C</code>), Speed (<code>01 0D</code>), Throttle (<code>01 11</code>) at 15–20 Hz.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>2. BYO Camera Sync Engine</h3>
+          <ul>
+            <li><strong>Mode A (Phone Dashcam):</strong> App records 1080p road video locally while stamping exact <code>utcMsOfDay</code> on frame 0 — instant 0 ms sync!</li>
+            <li><strong>Mode B (Tesla / Dashcam / GoPro Import):</strong> User selects video folder (e.g., Tesla <code>RecentClips</code> with Front/Back/Left/Right MP4s).</li>
+            <li>App reads MP4 creation UTC + embedded GPS metadata (or cross-correlates brake events) and slices a 10-second clip around every Spill Pin automatically.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>3. AI "What / Where / How" Coach</h3>
+          <ul>
+            <li>Clusters high-jerk / spill events along the GPS route and calculates corner curvature + entry/apex/exit speeds.</li>
+            <li>Generates structured JSON summary + natural-language coaching card per pin (either deterministic physics rules offline OR Gemini/LLM multimodal review using the 4-cam frame + telemetry slice!).</li>
+            <li>Tracks weekly Smoothness Score, Water Remaining PB, and Route Ghost overlays.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="code-wrap" style="margin-top:18px;">
+        <div class="code-head">
+          <span>5. app/ai_coach_schema.json — Structured Event Payload Sent to AI Driving Coach</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+<pre>{
+  "vehicle": { "model": "2023 Toyota GR86", "drivetrain": "RWD", "cog_m": 0.46, "cup_pos": "center_console" },
+  "event": {
+    "type": "WATER_SPILL",
+    "timestamp_utc": "2026-12-18T10:14:22.400Z",
+    "gps": { "lat": 36.4692, "lon": 138.9125, "road_type": "right_hand_exit_ramp" },
+    "metrics": {
+      "speed_kmh": 54.2, "peak_lon_g": -0.52, "peak_lat_g": 0.64,
+      "peak_jerk_g_per_s": 4.8, "spill_direction_deg": -38, "water_lost_pct": 8
+    },
+    "obd": { "throttle_pct": 0, "rpm": 3450, "brake_active": true },
+    "synced_frames": ["front_181422.jpg", "rear_181422.jpg", "left_181422.jpg", "right_181422.jpg"]
+  },
+  "coach_output_format": ["what_happened", "where_it_happened", "how_to_improve_skill", "safety_note"]
+}</pre>
+      </div>
+
+      <div class="checklist">
+        <label class="chk-item"><input type="checkbox" data-id="p5-1" /><span>Build Flutter BLE client decoding the 24-byte <code>TofuTelemetryPacket</code> at 50 Hz into a live 3D/2D cup preview</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p5-2" /><span>Add Car Model picker + visual Cupholder placement screen that pushes CoG lever-arm coordinates to the cup</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p5-3" /><span>Implement built-in Phone Dashcam recording with UTC millisecond sync to every spill pin</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p5-4" /><span>Add BYO Video Importer (Tesla 4-cam / GoPro / Dashcam MP4s) auto-aligned via GPS UTC timestamp</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p5-5" /><span>Build Trip Debrief screen showing Route Map pins, G-G Friction Circle, synced video replay, and What/Where/How coaching cards</span></label>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PHASE 6: BENCH & REAL-ROAD VALIDATION -->
+    <!-- =================================================================== -->
+    <section id="p6">
+      <div class="phase-header">
+        <div>
+          <div class="phase-num">Phase 6 • Weeks 11–12</div>
+          <h2>Verification Matrix: Bench, Parking Lot &amp; Real Road Tests</h2>
+        </div>
+        <span class="duration-pill">QA &amp; Tuning • 2 Weeks</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Test Case</th>
+              <th>How to Run It</th>
+              <th>Pass Criteria</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Random Drop 360° Calibration</strong></td>
+              <td>Drop the cup at 0°, 90°, 180°, and 235° in an empty parking lot. Accelerate smoothly to 30 km/h, brake straight, and take one left + one right turn.</td>
+              <td>Cup locks Forward/Left/Right within ≤ 20 seconds with error &lt; ±3° every time; slosh tilts strictly opposite to real car G-force.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Real Water Side-by-Side Test</strong></td>
+              <td>Place a real paper cup of water (80% full) in the passenger cupholder next to your Digital Cup during smooth vs. jerky maneuvers.</td>
+              <td>Digital water crests and spills on the exact same abrupt brake/turn inputs as real water, and stays calm during smooth high-G curves.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Automotive Heat Soak</strong></td>
+              <td>Run LEDs at 35% brightness inside a closed warm box / parked car (55–65°C ambient) for 2 hours.</td>
+              <td>NTC thermistor smoothly throttles brightness before core exceeds 65°C; zero resets, zero ASA warping, zero LED flicker.</td>
+            </tr>
+            <tr>
+              <td><strong>4. Ignition Cut / Power Loss</strong></td>
+              <td>Pull the USB-C power plug mid-drive while logging telemetry.</td>
+              <td>Supercapacitor keeps ESP32 alive ≥ 2 seconds, closes the trip log file cleanly with zero flash corruption.</td>
+            </tr>
+            <tr>
+              <td><strong>5. Multi-Cam Sync Check</strong></td>
+              <td>Tap brakes sharply 3 times while recording with phone cam + imported Tesla/dashcam clip.</td>
+              <td>Video nose-dive frame matches the logged braking spike within ±100 ms across all camera angles.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="checklist">
+        <label class="chk-item"><input type="checkbox" data-id="p6-1" /><span>Pass 4-angle random cup-drop calibration test in parking lot (&lt; ±3° accuracy)</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p6-2" /><span>Tune slosh spring/damping constants (<code>k</code>, <code>damping</code>) side-by-side against a real cup of water</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p6-3" /><span>Pass 2-hour cabin heat soak &amp; ignition-cut supercap flush stress tests</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p6-4" /><span>Complete 5 real-world road trips and review generated "What / Where / How" coaching reports for accuracy</span></label>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PHASE 7: TRANSITION TO SELLABLE PRODUCT -->
+    <!-- =================================================================== -->
+    <section id="p7" style="border-bottom:none;">
+      <div class="phase-header">
+        <div>
+          <div class="phase-num">Phase 7 • Months 4–6+</div>
+          <h2>Scaling from Working Prototype to Small-Batch Production</h2>
+        </div>
+        <span class="duration-pill">Target Small-Batch BOM: $35 – $48 / unit</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Single Custom Circular PCBA</h3>
+          <p>Collapse all 4 breakout boards onto one <strong>65 mm circular 4-layer PCB</strong> in KiCad (ESP32-S3-WROOM-1, ICM-42688-P, MMC5983MA, MAX-M10S, TPS54302, supercap) and use <strong>JLCPCB SMT Assembly</strong>. Eliminates hand-wiring and cuts BOM by 65%.</p>
+        </div>
+        <div class="card">
+          <h3>2. Certification Shortcut</h3>
+          <p>Because the <strong>ESP32-S3-WROOM-1</strong> module already carries pre-certified FCC/CE/TELEC radio IDs, your product only needs straightforward unintentional-radiator EMC testing (FCC Part 15B / CE) rather than expensive full RF transmitter lab certification.</p>
+        </div>
+        <div class="card">
+          <h3>3. V2 Upsells (After MVP Traction)</h3>
+          <p>Once 100+ early adopters validate the cup: (a) launch a premium <strong>Flexible Strip AMOLED + Top Round AMOLED</strong> Collector Edition, and (b) partner with a Shenzhen 4-ch dashcam ODM to ship an optional <strong>Pro 4-Cam Sync Hub</strong>.</p>
+        </div>
+      </div>
+
+      <div class="checklist">
+        <label class="chk-item"><input type="checkbox" data-id="p7-1" /><span>Design 65 mm circular 4-layer mainboard in KiCad and order 10 assembled SMT units from JLCPCB</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p7-2" /><span>Run 20-unit beta test with local car club / driving enthusiasts and refine coaching UX from real feedback</span></label>
+        <label class="chk-item"><input type="checkbox" data-id="p7-3" /><span>Finalize silicone fin tooling, frosted PC injection mold quote, and FCC/CE Part 15B pre-compliance scan</span></label>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <p><strong>Project Tofu Cup — Full Execution Playbook</strong> • <a href="index.html">Return to Visual Concept &amp; Live 360° Simulator</a></p>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'tofu_cup_exec_checks_v1';
+
+    function loadProgress() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      const boxes = document.querySelectorAll('.chk-item input[type="checkbox"]');
+      boxes.forEach(cb => {
+        cb.checked = !!saved[cb.dataset.id];
+        cb.closest('.chk-item').classList.toggle('done', cb.checked);
+        cb.addEventListener('change', () => {
+          saved[cb.dataset.id] = cb.checked;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+          cb.closest('.chk-item').classList.toggle('done', cb.checked);
+          updateBar();
+        });
+      });
+      updateBar();
+    }
+
+    function updateBar() {
+      const boxes = document.querySelectorAll('.chk-item input[type="checkbox"]');
+      const total = boxes.length;
+      const done = Array.from(boxes).filter(b => b.checked).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('progCount').textContent = `${done} / ${total}`;
+      document.getElementById('progPct').textContent = `${pct}%`;
+      document.getElementById('progFill').style.width = `${pct}%`;
+    }
+
+    function resetProgress() {
+      localStorage.removeItem(STORAGE_KEY);
+      document.querySelectorAll('.chk-item input[type="checkbox"]').forEach(cb => {
+        cb.checked = false;
+        cb.closest('.chk-item').classList.remove('done');
+      });
+      updateBar();
+    }
+
+    function copyCode(btn) {
+      const pre = btn.closest('.code-wrap').querySelector('pre');
+      navigator.clipboard.writeText(pre.textContent).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = orig, 1400);
+      });
+    }
+
+    loadProgress();
+  </script>
+</body>
+</html>

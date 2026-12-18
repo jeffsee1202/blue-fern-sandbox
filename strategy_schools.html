@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Tofu Cup — Red Team Analysis &amp; Driving School Edition</title>
+  <style>
+    :root {
+      --bg: #060a14;
+      --bg-card: rgba(16, 24, 42, 0.85);
+      --border: rgba(56, 189, 248, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.42);
+      --text: #e6eefb;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --emerald: #34d399;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+    }
+
+    body {
+      background:
+        radial-gradient(850px 450px at 12% 0%, rgba(251, 113, 133, 0.10), transparent 60%),
+        radial-gradient(850px 450px at 88% 8%, rgba(52, 211, 153, 0.10), transparent 60%),
+        linear-gradient(180deg, #060a14 0%, #091020 55%, #060a14 100%);
+      min-height: 100vh;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+      background: rgba(6, 10, 20, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #fff;
+      text-decoration: none;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 12px var(--amber);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover { color: var(--cyan); }
+
+    .nav-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.13);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: var(--cyan) !important;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+    header.hero {
+      padding: 46px 0 42px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 { font-size: clamp(1.9rem, 3.8vw, 3rem); line-height: 1.14; font-weight: 850; margin-bottom: 14px; }
+    h2 { font-size: clamp(1.45rem, 2.5vw, 2.05rem); font-weight: 800; margin-bottom: 10px; }
+    h3 { font-size: 1.08rem; font-weight: 750; color: #fff; margin-bottom: 8px; }
+
+    .gradient {
+      background: linear-gradient(95deg, #fff 10%, #fb7185 48%, #34d399 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p.lead { font-size: 1.04rem; color: var(--muted); max-width: 840px; }
+
+    section { padding: 56px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.1); }
+
+    .sec-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card p, .card li { color: #cbd5e1; font-size: 0.91rem; }
+    .card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+
+    .risk-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--rose);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .risk-card.med { border-top-color: var(--amber); }
+
+    .defense-box {
+      margin-top: auto;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      font-size: 0.88rem;
+      color: #d1fae5;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .pill-rose { background: rgba(251, 113, 133, 0.16); color: var(--rose); }
+    .pill-amber { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
+    .pill-emerald { background: rgba(52, 211, 153, 0.16); color: var(--emerald); }
+    .pill-cyan { background: rgba(34, 211, 238, 0.16); color: var(--cyan); }
+
+    /* Report Card Demo Shell */
+    .report-shell {
+      background: #080e1c;
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .lesson-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .l-tab {
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .l-tab.active {
+      background: rgba(52, 211, 153, 0.18);
+      border-color: var(--emerald);
+      color: #fff;
+    }
+
+    .report-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      margin-bottom: 20px;
+    }
+
+    .readiness-ring {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      padding: 12px 18px;
+      border-radius: 14px;
+    }
+
+    .big-score {
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .skill-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .s-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .s-track {
+      height: 10px;
+      background: rgba(148, 163, 184, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .s-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .moment-item {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--cyan);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+    }
+
+    .moment-item.warn { border-left-color: var(--amber); }
+    .moment-item.good { border-left-color: var(--emerald); }
+
+    /* Revenue Calculator */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .slider-row {
+      margin-bottom: 16px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+
+    .rev-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+
+    .rev-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .rev-val { font-size: 1.65rem; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #04101f;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-action:hover { filter: brightness(1.08); }
+
+    .toast {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(52, 211, 153, 0.15);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: #a7f3d0;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    footer { padding: 36px 0 56px; text-align: center; color: var(--muted); font-size: 0.86rem; }
+    footer a { color: var(--cyan); text-decoration: none; }
+
+    @media (max-width: 920px) {
+      .grid-2, .grid-3, .grid-4, .calc-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot"></span>
+        TOFU CUP // RED TEAM &amp; DRIVING SCHOOL EDITION
+      </a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-pill">← Visual Guide</a>
+        <a href="execution_plan.html" class="nav-pill">Execution Plan</a>
+        <a href="app_mvp.html" class="nav-pill" style="background:rgba(52,211,153,0.16); border-color:rgba(52,211,153,0.45); color:#34d399 !important;">📱 Launch App-Only MVP</a>
+        <a href="#redteam">Red Team</a>
+        <a href="#pricing">Pricing Ladder</a>
+        <a href="#school-demo">School Report Card</a>
+        <a href="#economics">Calculator</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" id="top">
+
+    <header class="hero">
+      <span class="tag">Founder Strategy • Adversarial Red Team + B2B Driving School Pitch</span>
+      <h1><span class="gradient">Red Team Critique</span> &amp;<br />The Driving School B2B Opportunity</h1>
+      <p class="lead">
+        Before spending money on molds or inventory, stress-test every single way this hardware could fail—and explore why a <strong>Driving School Edition</strong> turns a cool enthusiast gadget into a sticky recurring-revenue SaaS platform with a zero-ad-spend pipeline into first-time car owners.
+      </p>
+    </header>
+
+    <!-- SECTION 1: RED TEAM -->
+    <section id="redteam">
+      <div class="sec-tag">01 // Adversarial Stress Test</div>
+      <h2>6 Ways This Project Could Fail — And How to Bulletproof It</h2>
+      <p class="lead" style="margin-bottom:24px;">Treat these 6 failure modes as non-negotiable engineering and business requirements from Day 1.</p>
+
+      <div class="grid-3">
+        <div class="risk-card">
+          <div><span class="pill pill-rose">Critical Risk</span></div>
+          <h3>1. "A $5 Phone App Does This"</h3>
+          <p>If users have to open their phone every trip just to start the cup, they'll ask why they paid $179 instead of mounting a phone app.</p>
+          <div class="defense-box">
+            <strong>Defense:</strong> Make the cup <strong>100% zero-friction</strong>—ignition wakes it automatically, peripheral glow works standalone, trips log offline, and BLE syncs silently in the background. Rigid console mounting + 1 kHz IMU beats wobbly windshield phones.
+          </div>
+        </div>
+
+        <div class="risk-card">
+          <div><span class="pill pill-rose">Critical Risk</span></div>
+          <h3>2. Week-2 Novelty &amp; Lost Cupholder</h3>
+          <p>Cars often have only 2 cupholders. After the TikTok novelty fades, drivers get annoyed that the gadget blocks their morning coffee.</p>
+          <div class="defense-box">
+            <strong>Defense:</strong> Offer a <strong>dash-pod mount option</strong> (especially for driving schools) and in V2 build a <strong>hollow insulated sleeve / coaster-cup</strong> that holds a real drink inside or on top! Drive retention via commute streaks &amp; EV efficiency gains.
+          </div>
+        </div>
+
+        <div class="risk-card">
+          <div><span class="pill pill-rose">Engineering Trap</span></div>
+          <h3>3. Hill Slopes &amp; Pothole False Spills</h3>
+          <p>Driving uphill on a 10% grade tilts gravity by 0.10G (fake slosh), and potholes create 2G vertical spikes in 20 ms. Unfair penalties make users quit.</p>
+          <div class="defense-box">
+            <strong>Defense:</strong> Subtract road grade using <code>a_lon − d(v_GNSS)/dt</code>, and gate out &gt;10 Hz vertical Z-axis pothole impacts so bumps create a fun ripple <em>without</em> deducting water or smoothness score.
+          </div>
+        </div>
+
+        <div class="risk-card">
+          <div><span class="pill pill-rose">Legal Landmine</span></div>
+          <h3>4. Initial D IP / Trademark Takedown</h3>
+          <p>Using "Initial D", "Takumi", "AE86", or "Fujiwara Tofu Shop" in ads, Kickstarter, or printed logos invites an instant DMCA/trademark shutdown from Kodansha.</p>
+          <div class="defense-box">
+            <strong>Defense:</strong> Own an original brand built around the universal physics metaphor (<em>"The Water Cup Test"</em> — e.g., <em>HydroG / ApexCup / SmoothCup</em>). Let fans and reviewers make the anime connection organically.
+          </div>
+        </div>
+
+        <div class="risk-card med">
+          <div><span class="pill pill-amber">Liability Risk</span></div>
+          <h3>5. Public-Road Street Racing Liability</h3>
+          <p>Scoring "highest corner speed" or "peak G-force" on public canyon roads creates huge product-liability exposure if a user crashes.</p>
+          <div class="defense-box">
+            <strong>Defense:</strong> On public streets, <strong>only reward Smoothness, Jerk Control, Following Gaps &amp; Zero Spills</strong>. Lock lap-timers and peak-G comparisons strictly inside geofenced closed racetracks.
+          </div>
+        </div>
+
+        <div class="risk-card med">
+          <div><span class="pill pill-amber">Unit Economics</span></div>
+          <h3>6. Hardware Margin &amp; Battery Hazmat</h3>
+          <p>Custom 4-cam kits + Li-ion batteries create sky-high certification, shipping hazmat, heat-swelling returns, and support costs.</p>
+          <div class="defense-box">
+            <strong>Defense:</strong> Launch MVP strictly as <strong>Cup-Only + BYO Camera App</strong>, USB-C + supercapacitor (zero Li-ion hazmat!), and ship 2–3 silicone fitment rings to fit 95% of cupholders.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: 5 COMMERCIAL MARKETS & B2B2C FLYWHEEL -->
+    <section id="markets">
+      <div class="sec-tag">02 // Commercial Potential</div>
+      <h2>5 High-Value Markets &amp; The Driving School B2B2C Flywheel</h2>
+      <p class="lead" style="margin-bottom:22px;">
+        Smooth weight transfer (low jerk) is a universal language across performance, safety, comfort, and efficiency. Driving schools unlock a rare <strong>paid acquisition channel</strong> that feeds your consumer brand for free.
+      </p>
+
+      <!-- Inline SVG Flywheel -->
+      <div class="card" style="overflow-x:auto; margin-bottom:22px;">
+        <h3 style="margin-bottom:14px;">The B2B2C Growth Flywheel (Why Driving Schools Beat Pure B2C Ads)</h3>
+        <svg viewBox="0 0 1020 175" style="width:100%; min-width:740px; height:auto; display:block;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+            </marker>
+          </defs>
+          <rect x="12" y="24" width="215" height="124" rx="14" fill="#0d172c" stroke="#22d3ee" stroke-width="2" />
+          <text x="119" y="54" fill="#22d3ee" font-size="12.5" font-weight="800" text-anchor="middle">1. DRIVING SCHOOL B2B</text>
+          <text x="119" y="80" fill="#cbd5e1" font-size="11" text-anchor="middle">Installs Cup in 10–30 cars</text>
+          <text x="119" y="99" fill="#cbd5e1" font-size="11" text-anchor="middle">Pays $39/car/mo SaaS</text>
+          <text x="119" y="120" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">Instant B2B Cashflow</text>
+
+          <line x1="227" y1="86" x2="266" y2="86" stroke="#34d399" stroke-width="2.2" marker-end="url(#arr)" />
+
+          <rect x="274" y="24" width="215" height="124" rx="14" fill="#0d172c" stroke="#34d399" stroke-width="2" />
+          <text x="381" y="54" fill="#34d399" font-size="12.5" font-weight="800" text-anchor="middle">2. 200+ STUDENTS / CAR / YR</text>
+          <text x="381" y="80" fill="#cbd5e1" font-size="11" text-anchor="middle">Teens &amp; learners train with the</text>
+          <text x="381" y="99" fill="#cbd5e1" font-size="11" text-anchor="middle">glowing cup for 20–40 hours</text>
+          <text x="381" y="120" fill="#22d3ee" font-size="11" font-weight="700" text-anchor="middle">Deep Habit &amp; Trust Built</text>
+
+          <line x1="489" y1="86" x2="528" y2="86" stroke="#34d399" stroke-width="2.2" marker-end="url(#arr)" />
+
+          <rect x="536" y="24" width="215" height="124" rx="14" fill="#0d172c" stroke="#f59e0b" stroke-width="2" />
+          <text x="643" y="54" fill="#f59e0b" font-size="12.5" font-weight="800" text-anchor="middle">3. PARENT REPORT CARDS</text>
+          <text x="643" y="80" fill="#cbd5e1" font-size="11" text-anchor="middle">Parents see visual braking &amp;</text>
+          <text x="643" y="99" fill="#cbd5e1" font-size="11" text-anchor="middle">safety progress after every lesson</text>
+          <text x="643" y="120" fill="#fde68a" font-size="11" font-weight="700" text-anchor="middle">Parents Trust the Brand</text>
+
+          <line x1="751" y1="86" x2="790" y2="86" stroke="#34d399" stroke-width="2.2" marker-end="url(#arr)" />
+
+          <rect x="798" y="24" width="210" height="124" rx="14" fill="#0d172c" stroke="#60a5fa" stroke-width="2" />
+          <text x="903" y="54" fill="#60a5fa" font-size="12.5" font-weight="800" text-anchor="middle">4. GRADUATION UPSELL</text>
+          <text x="903" y="80" fill="#cbd5e1" font-size="11" text-anchor="middle">New driver buys Consumer Cup</text>
+          <text x="903" y="99" fill="#cbd5e1" font-size="11" text-anchor="middle">for their 1st car ($25 off perk)</text>
+          <text x="903" y="120" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">$0 Ad Acquisition Cost!</text>
+        </svg>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <h3>🎓 Driving Schools</h3>
+          <p>Objective braking/clutch grading, instructor clicker tags, and parent progress reports. High retention B2B SaaS.</p>
+        </div>
+        <div class="card">
+          <h3>🏎️ Enthusiasts &amp; Track</h3>
+          <p>Viral smoothness challenge, trail-braking visualization, and synced GoPro/Tesla telemetry reviews.</p>
+        </div>
+        <div class="card">
+          <h3>⚡ EV &amp; Chauffeurs</h3>
+          <p>Eliminates EV regen-braking passenger nausea (Uber Black, VIP fleets) while boosting EV battery range 10–18%.</p>
+        </div>
+        <div class="card">
+          <h3>👨‍👩‍👧 Teen Driver Safety</h3>
+          <p>Turns safe driving into a game teens actually enjoy—instead of invasive insurance trackers they resent.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2B: 4-TIER PRICING LADDER (APP-FIRST, NO SUBSCRIPTION FATIGUE) -->
+    <section id="pricing">
+      <div class="sec-tag">02B // Anti-Subscription-Fatigue Monetization</div>
+      <h2>4-Tier Pricing Ladder: One-Time App → Optional History → Cup → Schools</h2>
+      <p class="lead" style="margin-bottom:22px;">
+        Neutralize the "cheap phone app" threat by launching the <strong>App-Only Version as a fair one-time purchase</strong> ($0 server cost, runs locally on-device) — and only charge an optional History/AI subscription if drivers want long-term cloud records.
+      </p>
+
+      <div class="grid-4">
+        <div class="card" style="border-top:3px solid var(--cyan); display:flex; flex-direction:column; gap:10px;">
+          <div><span class="pill pill-cyan">Tier 1 • App-Only Core</span></div>
+          <h3>$6.99 – $9.99 <span style="font-size:0.82rem; color:var(--muted); font-weight:600;">one-time</span></h3>
+          <p><strong>No subscription required.</strong> Full live digital water cup on phone, phone-mount vibration filter, auto-calibration, pothole gate, and <strong>instant end-of-drive review</strong> for the current trip.</p>
+          <p style="margin-top:auto; font-size:0.82rem; color:var(--cyan); font-weight:700;">Role: Zero-risk launch, viral hook &amp; real-world sensor tuning.</p>
+        </div>
+
+        <div class="card" style="border-top:3px solid var(--emerald); display:flex; flex-direction:column; gap:10px;">
+          <div><span class="pill pill-emerald">Tier 2 • Keep Records (Opt.)</span></div>
+          <h3>$3.99/mo <span style="font-size:0.82rem; color:var(--muted); font-weight:600;">or $29/yr</span></h3>
+          <p><strong>Optional Cloud Vault &amp; AI Coach+.</strong> Unlimited saved trip history, multi-month skill graphs, route Ghost Comparisons, Tesla/Dashcam/GoPro multi-cam sync, and deep multimodal AI coaching.</p>
+          <p style="margin-top:auto; font-size:0.82rem; color:var(--emerald); font-weight:700;">Role: Covers real cloud/AI costs with high-margin recurring revenue.</p>
+        </div>
+
+        <div class="card" style="border-top:3px solid var(--amber); display:flex; flex-direction:column; gap:10px;">
+          <div><span class="pill pill-amber">Tier 3 • 360° Smart Cup</span></div>
+          <h3>$149 – $199 <span style="font-size:0.82rem; color:var(--muted); font-weight:600;">one-time</span></h3>
+          <p><strong>Includes App + 12 mo History.</strong> Auto-wakes on ignition, zero phone overheating, rigid console 1 kHz IMU + 10 Hz GNSS precision, and iconic glowing 360° cockpit presence.</p>
+          <p style="margin-top:auto; font-size:0.82rem; color:var(--amber); font-weight:700;">Role: Hardware upsell to warmest App-Only fans.</p>
+        </div>
+
+        <div class="card" style="border-top:3px solid var(--rose); display:flex; flex-direction:column; gap:10px;">
+          <div><span class="pill pill-rose">Tier 4 • Driving Schools</span></div>
+          <h3>$179/car + $39/mo</h3>
+          <p><strong>B2B Fleet &amp; Instructor Suite.</strong> Hardwired dash-pod cup, student QR quick-switch, instructor clicker tags, automated parent report cards, and $25 graduation consumer cup perk.</p>
+          <p style="margin-top:auto; font-size:0.82rem; color:var(--rose); font-weight:700;">Role: Sticky B2B ARR + zero-CAC pipeline to new drivers.</p>
+        </div>
+      </div>
+
+      <div style="margin-top:20px; text-align:center;">
+        <a href="app_mvp.html" class="btn-action" style="text-decoration:none; padding:13px 22px; font-size:0.94rem;">📱 Open Working Tier-1 App-Only Prototype Now →</a>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE DRIVING SCHOOL REPORT CARD DEMO -->
+    <section id="school-demo">
+      <div class="sec-tag">03 // Live B2B Sales Pitch Mockup (Show This to Local Driving Schools!)</div>
+      <h2>Interactive Demo: Student &amp; Parent Lesson Report Card</h2>
+      <p class="lead" style="margin-bottom:22px;">
+        Switch between Lessons 1, 5, and 9 below to see what a driving school instructor &amp; parent receive automatically 30 seconds after a 1-hour driving lesson ends.
+      </p>
+
+      <div class="report-shell">
+        <div class="lesson-tabs">
+          <button class="l-tab active" id="lt-0" onclick="selectLesson(0)">📘 Lesson 1 — First City Drive (Novice)</button>
+          <button class="l-tab" id="lt-1" onclick="selectLesson(1)">📙 Lesson 5 — Intersection &amp; Cornering Control</button>
+          <button class="l-tab" id="lt-2" onclick="selectLesson(2)">🏆 Lesson 9 — Pre-Exam Mock Test (Ready!)</button>
+        </div>
+
+        <div class="report-top">
+          <div>
+            <div style="font-size:0.75rem; color:var(--cyan); text-transform:uppercase; letter-spacing:0.1em; font-weight:800;">Apex Driving Academy • Automated Lesson Debrief</div>
+            <h3 id="rcTitle" style="font-size:1.35rem; margin:4px 0;">Student: Alex Chen — Lesson #1 (60 min • Training Car #04)</h3>
+            <div id="rcMeta" style="font-size:0.86rem; color:var(--muted);">Instructor: Mark Tan • 2024 Toyota Corolla (Auto) • Dashcam Synced • 18.4 km driven</div>
+          </div>
+
+          <div class="readiness-ring">
+            <div>
+              <div style="font-size:0.72rem; text-transform:uppercase; color:var(--muted); letter-spacing:0.08em;">Road-Test Smoothness</div>
+              <div id="rcStatus" style="font-size:0.84rem; font-weight:700; color:var(--amber);">Developing Control</div>
+            </div>
+            <div class="big-score" id="rcScore" style="color:var(--amber);">64<span style="font-size:0.9rem; color:var(--muted);">/100</span></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Left: Skill Bars + Progression Chart -->
+          <div style="display:flex; flex-direction:column; gap:20px;">
+            <div class="card">
+              <h3>Objective Driving Skill Breakdown</h3>
+              <div class="skill-bars" style="margin-top:14px;">
+                <div>
+                  <div class="s-row-head"><span>Progressive Braking Smoothness</span><span id="b1Val" style="color:var(--rose);">56 / 100</span></div>
+                  <div class="s-track"><div class="s-fill" id="b1Fill" style="width:56%; background:var(--rose);"></div></div>
+                </div>
+                <div>
+                  <div class="s-row-head"><span>Steering Entry &amp; Lane Stability</span><span id="b2Val" style="color:var(--amber);">68 / 100</span></div>
+                  <div class="s-track"><div class="s-fill" id="b2Fill" style="width:68%; background:var(--amber);"></div></div>
+                </div>
+                <div>
+                  <div class="s-row-head"><span>Start / Stop &amp; Throttle Control</span><span id="b3Val" style="color:var(--cyan);">71 / 100</span></div>
+                  <div class="s-track"><div class="s-fill" id="b3Fill" style="width:71%; background:var(--cyan);"></div></div>
+                </div>
+                <div>
+                  <div class="s-row-head"><span>Water Cup Remaining (Zero-Spill Goal)</span><span id="b4Val" style="color:var(--amber);">62% (5 Spills)</span></div>
+                  <div class="s-track"><div class="s-fill" id="b4Fill" style="width:62%; background:var(--amber);"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Student Smoothness Progression (Lesson 1 → 9)</h3>
+              <svg viewBox="0 0 460 120" style="width:100%; height:auto; margin-top:8px;" xmlns="http://www.w3.org/2000/svg">
+                <line x1="30" y1="20" x2="440" y2="20" stroke="rgba(52,211,153,0.3)" stroke-dasharray="4,4" />
+                <text x="438" y="15" fill="#34d399" font-size="9" text-anchor="end">EXAM PASS TARGET (85+)</text>
+                <line x1="30" y1="100" x2="440" y2="100" stroke="rgba(148,163,184,0.2)" />
+                <polyline points="40,76 140,62 240,46 340,30 420,16" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" />
+                <circle id="pt0" cx="40" cy="76" r="6" fill="#f59e0b" stroke="#fff" stroke-width="2" />
+                <circle id="pt1" cx="240" cy="46" r="5" fill="#22d3ee" />
+                <circle id="pt2" cx="420" cy="16" r="5" fill="#34d399" />
+                <text x="40" y="114" fill="#94a3b8" font-size="10" text-anchor="middle">L1 (64)</text>
+                <text x="240" y="114" fill="#94a3b8" font-size="10" text-anchor="middle">L5 (81)</text>
+                <text x="420" y="114" fill="#94a3b8" font-size="10" text-anchor="middle">L9 (95)</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Right: Instructor Tagged Moments & Home Practice -->
+          <div class="card" style="display:flex; flex-direction:column;">
+            <h3>Pinned Lesson Moments (Synced with Training Car Dashcam)</h3>
+            <div id="rcMoments" style="margin-top:10px;"></div>
+
+            <div style="margin-top:auto; padding-top:14px; border-top:1px solid rgba(148,163,184,0.16); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+              <span style="font-size:0.82rem; color:var(--muted);">Hardware Mode: <strong style="color:#fff;">Dash-Pod + Instructor Clicker</strong></span>
+              <button class="btn-action" onclick="simulateShare()">📤 Send Parent Progress Link</button>
+            </div>
+            <div class="toast" id="shareToast">✅ Parent Progress Link copied! Includes 3 synced dashcam clips + homework checklist.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: B2B2C REVENUE CALCULATOR -->
+    <section id="economics" style="border-bottom:none;">
+      <div class="sec-tag">04 // Interactive Business Model Simulator</div>
+      <h2>Driving School B2B SaaS + Consumer Flywheel Calculator</h2>
+      <p class="lead" style="margin-bottom:22px;">
+        Drag the sliders to see how even a modest regional rollout across driving schools generates recurring software revenue <em>and</em> zero-ad-cost consumer cup sales.
+      </p>
+
+      <div class="card">
+        <div class="calc-grid">
+          <div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Partner Driving Schools</span><span id="vSchools" style="color:var(--cyan);">15 Schools</span></div>
+              <input type="range" id="sSchools" min="1" max="100" value="15" oninput="calcEcon()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Training Cars per School</span><span id="vCars" style="color:var(--cyan);">10 Cars</span></div>
+              <input type="range" id="sCars" min="2" max="40" value="10" oninput="calcEcon()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Monthly School SaaS Fee / Car</span><span id="vSaas" style="color:var(--emerald);">$39 / mo</span></div>
+              <input type="range" id="sSaas" min="19" max="69" value="39" oninput="calcEcon()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Graduating Students Buying Personal Cup (%)</span><span id="vConv" style="color:var(--amber);">8%</span></div>
+              <input type="range" id="sConv" min="1" max="25" value="8" oninput="calcEcon()" />
+            </div>
+            <p style="font-size:0.8rem; color:var(--muted);">Assumes ~180 learners trained per car/year, $179 school hardware unit, and $154 discounted graduation consumer cup ($25 off).</p>
+          </div>
+
+          <div>
+            <div class="rev-box" style="border-color:rgba(52,211,153,0.4);">
+              <div class="rev-label">Annual Recurring School SaaS (ARR)</div>
+              <div class="rev-val" id="oArr" style="color:var(--emerald);">$70,200 / yr</div>
+            </div>
+            <div class="rev-box" style="border-color:rgba(34,211,238,0.35);">
+              <div class="rev-label">Year-1 School Hardware Revenue</div>
+              <div class="rev-val" id="oHw" style="color:var(--cyan);">$26,850</div>
+            </div>
+            <div class="rev-box" style="border-color:rgba(245,158,11,0.35); margin-bottom:0;">
+              <div class="rev-label">Zero-CAC Graduating Student Cup Sales / Yr</div>
+              <div class="rev-val" id="oCons" style="color:var(--amber);">$332,640 / yr</div>
+              <div id="oStudents" style="font-size:0.8rem; color:var(--muted); margin-top:3px;">27,000 learners exposed → 2,160 consumer cups sold</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <p><strong>Project Tofu Cup — Strategy &amp; Driving School Edition</strong> • <a href="index.html">Visual Overview</a> • <a href="execution_plan.html">Full Execution Playbook</a></p>
+    </div>
+  </footer>
+
+  <script>
+    const lessons = [
+      {
+        title: 'Student: Alex Chen — Lesson #1 (60 min • Training Car #04)',
+        meta: 'Instructor: Mark Tan • 2024 Toyota Corolla • Dashcam Synced • 18.4 km driven',
+        score: 64, status: 'Developing Control', color: 'var(--amber)',
+        b: [
+          { v: 56, txt: '56 / 100', c: 'var(--rose)' },
+          { v: 68, txt: '68 / 100', c: 'var(--amber)' },
+          { v: 71, txt: '71 / 100', c: 'var(--cyan)' },
+          { v: 62, txt: '62% (5 Spills)', c: 'var(--amber)' }
+        ],
+        moments: [
+          { cls: 'warn', head: '14:12 • Main St Traffic Light (Instructor Clicker Tag)', body: '<strong>WHAT:</strong> Late abrupt brake stop (-0.48G spike) spilled front rim.<br/><strong>HOME PRACTICE:</strong> Begin gentle brake pressure 2 car-lengths earlier and ease off slightly right before full stop.' },
+          { cls: 'warn', head: '14:31 • Oak Ave Right Turn (Auto Spill Pin)', body: '<strong>WHAT:</strong> Turned steering wheel sharply while still speeding up.<br/><strong>HOME PRACTICE:</strong> Slow to 15 km/h before the turn, look through the corner, and unwind the wheel smoothly.' },
+          { cls: 'good', head: '14:48 • School Zone Straightaway', body: '<strong>GREAT JOB:</strong> Held steady 30 km/h with calm cyan cup glow for 4 minutes straight!' }
+        ]
+      },
+      {
+        title: 'Student: Alex Chen — Lesson #5 (60 min • Training Car #04)',
+        meta: 'Instructor: Mark Tan • +17 pts since Lesson 1 • Dashcam Synced • 24.1 km driven',
+        score: 81, status: 'Approaching Test Standard', color: 'var(--cyan)',
+        b: [
+          { v: 78, txt: '78 / 100 (+22)', c: 'var(--cyan)' },
+          { v: 83, txt: '83 / 100 (+15)', c: 'var(--emerald)' },
+          { v: 84, txt: '84 / 100 (+13)', c: 'var(--emerald)' },
+          { v: 88, txt: '88% (1 Minor Spill)', c: 'var(--cyan)' }
+        ],
+        moments: [
+          { cls: 'warn', head: '16:18 • Roundabout Merge (Auto Spill Pin)', body: '<strong>WHAT:</strong> Quick hesitation brake followed by sudden throttle jab triggered 1 minor spill.<br/><strong>HOW TO IMPROVE:</strong> Scan gaps 30 m before yield line so you roll smoothly without stop-start jerks.' },
+          { cls: 'good', head: '16:40 • 3-Point Turn &amp; Parallel Park', body: '<strong>GREAT JOB:</strong> Zero harsh brake jerks; clean low-speed creep control.' },
+          { cls: 'good', head: '16:52 • Highway On-Ramp Merge', body: '<strong>GREAT JOB:</strong> Progressive linear acceleration to 80 km/h with glass-smooth water line.' }
+        ]
+      },
+      {
+        title: 'Student: Alex Chen — Lesson #9 Mock Exam (60 min • Car #04)',
+        meta: 'Instructor: Mark Tan • +31 pts since Lesson 1 • Dashcam Synced • 29.8 km driven',
+        score: 95, status: 'Road-Test Ready!', color: 'var(--emerald)',
+        b: [
+          { v: 94, txt: '94 / 100 (+38)', c: 'var(--emerald)' },
+          { v: 96, txt: '96 / 100 (+28)', c: 'var(--emerald)' },
+          { v: 95, txt: '95 / 100 (+24)', c: 'var(--emerald)' },
+          { v: 100, txt: '100% (ZERO SPILLS!)', c: 'var(--emerald)' }
+        ],
+        moments: [
+          { cls: 'good', head: '10:15 • Emergency Stop Drill (Instructor Tag)', body: '<strong>EXCELLENT:</strong> Firm, controlled braking with zero steering swerve and safe mirror check.' },
+          { cls: 'good', head: '10:38 • Wet-Road Sweeping Turn', body: '<strong>EXCELLENT:</strong> Braked smoothly in a straight line before corner entry; cup stayed calm cyan throughout.' },
+          { cls: 'good', head: '10:55 • Mock Test Summary — Ready to Book Exam', body: '<strong>CERTIFIED SMOOTH:</strong> Completed full 60-minute exam route with <strong>0 water spills</strong>. Eligible for $25 Graduation Personal Cup perk!' }
+        ]
+      }
+    ];
+
+    function selectLesson(idx) {
+      const l = lessons[idx];
+      [0, 1, 2].forEach(i => document.getElementById('lt-' + i).classList.toggle('active', i === idx));
+      document.getElementById('rcTitle').textContent = l.title;
+      document.getElementById('rcMeta').textContent = l.meta;
+      const sc = document.getElementById('rcScore');
+      sc.innerHTML = `${l.score}<span style="font-size:0.9rem; color:var(--muted);">/100</span>`;
+      sc.style.color = l.color;
+      const st = document.getElementById('rcStatus');
+      st.textContent = l.status;
+      st.style.color = l.color;
+
+      l.b.forEach((bar, i) => {
+        const n = i + 1;
+        const vEl = document.getElementById('b' + n + 'Val');
+        const fEl = document.getElementById('b' + n + 'Fill');
+        vEl.textContent = bar.txt;
+        vEl.style.color = bar.c;
+        fEl.style.width = bar.v + '%';
+        fEl.style.background = bar.c;
+      });
+
+      [0, 1, 2].forEach(i => {
+        const pt = document.getElementById('pt' + i);
+        pt.setAttribute('r', i === idx ? '7' : '4.5');
+        pt.setAttribute('stroke', i === idx ? '#ffffff' : 'none');
+        pt.setAttribute('stroke-width', i === idx ? '2' : '0');
+      });
+
+      document.getElementById('rcMoments').innerHTML = l.moments.map(m =>
+        `<div class="moment-item ${m.cls}"><div style="font-weight:800; color:#fff; margin-bottom:4px;">${m.head}</div><div style="color:#cbd5e1;">${m.body}</div></div>`
+      ).join('');
+    }
+
+    function simulateShare() {
+      const t = document.getElementById('shareToast');
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3500);
+    }
+
+    function calcEcon() {
+      const schools = +document.getElementById('sSchools').value;
+      const cars = +document.getElementById('sCars').value;
+      const saas = +document.getElementById('sSaas').value;
+      const conv = +document.getElementById('sConv').value;
+
+      document.getElementById('vSchools').textContent = `${schools} Schools`;
+      document.getElementById('vCars').textContent = `${cars} Cars`;
+      document.getElementById('vSaas').textContent = `$${saas} / mo`;
+      document.getElementById('vConv').textContent = `${conv}%`;
+
+      const totalCars = schools * cars;
+      const arr = totalCars * saas * 12;
+      const hw = totalCars * 179;
+      const learners = totalCars * 180;
+      const consUnits = Math.round(learners * (conv / 100));
+      const consRev = consUnits * 154;
+
+      document.getElementById('oArr').textContent = `$${arr.toLocaleString()} / yr`;
+      document.getElementById('oHw').textContent = `$${hw.toLocaleString()}`;
+      document.getElementById('oCons').textContent = `$${consRev.toLocaleString()} / yr`;
+      document.getElementById('oStudents').textContent = `${learners.toLocaleString()} learners exposed → ${consUnits.toLocaleString()} consumer cups sold`;
+    }
+
+    selectLesson(0);
+    calcEcon();
+  </script>
+</body>
+</html>

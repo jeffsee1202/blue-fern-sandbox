@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Tofu Cup — 360° Digital Water Cup & AI Driving Coach Blueprint</title>
+  <style>
+    :root {
+      --bg: #060a14;
+      --bg-elev: #0d1424;
+      --bg-card: rgba(17, 25, 44, 0.78);
+      --border: rgba(56, 189, 248, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.42);
+      --text: #e6eefb;
+      --muted: #93a4c3;
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --emerald: #34d399;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+    }
+
+    body {
+      background:
+        radial-gradient(900px 500px at 15% -5%, rgba(34, 211, 238, 0.12), transparent 60%),
+        radial-gradient(700px 450px at 85% 10%, rgba(59, 130, 246, 0.12), transparent 60%),
+        linear-gradient(180deg, #060a14 0%, #091020 50%, #060a14 100%);
+      min-height: 100vh;
+    }
+
+    /* Navigation */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+      background: rgba(6, 10, 20, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-size: 1rem;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--cyan); }
+
+    /* Layout */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section {
+      padding: 72px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.26);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4.3vw, 3.4rem);
+      line-height: 1.12;
+      font-weight: 850;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      font-size: clamp(1.6rem, 2.8vw, 2.3rem);
+      line-height: 1.2;
+      font-weight: 800;
+      margin-bottom: 12px;
+      letter-spacing: -0.015em;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    p.lead {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 780px;
+      margin-bottom: 28px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(95deg, #ffffff 10%, #22d3ee 55%, #60a5fa 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 72px;
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 22px 0 28px;
+    }
+
+    .badge {
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(6, 182, 212, 0.3);
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(6, 182, 212, 0.42); }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover { border-color: var(--cyan); color: #fff; }
+
+    /* Media frames */
+    .visual-frame {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #080d1a;
+      box-shadow: var(--shadow);
+    }
+
+    .visual-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .visual-caption {
+      padding: 14px 18px;
+      background: rgba(8, 13, 26, 0.92);
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .visual-caption strong { color: #fff; }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-accent-cyan { border-top: 3px solid var(--cyan); }
+    .card-accent-emerald { border-top: 3px solid var(--emerald); }
+    .card-accent-amber { border-top: 3px solid var(--amber); }
+    .card-accent-rose { border-top: 3px solid var(--rose); }
+
+    .card p { color: var(--muted); font-size: 0.93rem; }
+
+    .callout {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.08), rgba(59, 130, 246, 0.06));
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      border-left: 4px solid var(--cyan);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 24px 0;
+      font-size: 0.95rem;
+      color: #dbeafe;
+    }
+
+    .callout-warn {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.32);
+      border-left-color: var(--amber);
+      color: #fef3c7;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      margin-top: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      vertical-align: top;
+    }
+
+    th {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--cyan);
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    td { color: #cbd5e1; }
+    tr:last-child td { border-bottom: none; }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .pill-cyan { background: rgba(34, 211, 238, 0.16); color: var(--cyan); }
+    .pill-emerald { background: rgba(52, 211, 153, 0.16); color: var(--emerald); }
+    .pill-amber { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
+    .pill-rose { background: rgba(251, 113, 133, 0.16); color: var(--rose); }
+
+    /* Interactive Simulator */
+    .sim-panel {
+      background: rgba(11, 17, 32, 0.92);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr 1.15fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .joystick-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    #gPad {
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, rgba(34, 211, 238, 0.12), rgba(7, 11, 20, 0.95));
+      border: 2px solid rgba(34, 211, 238, 0.35);
+      cursor: crosshair;
+      touch-action: none;
+      display: block;
+    }
+
+    .sim-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .sim-btn {
+      background: rgba(30, 41, 59, 0.9);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .sim-btn:hover { border-color: var(--cyan); background: rgba(34, 211, 238, 0.14); color: #fff; }
+    .sim-btn.active { background: rgba(34, 211, 238, 0.22); border-color: var(--cyan); color: #fff; }
+    .sim-btn.accent-amber { border-color: rgba(245, 158, 11, 0.45); color: #fde68a; }
+    .sim-btn.accent-emerald { border-color: rgba(52, 211, 153, 0.45); color: #a7f3d0; }
+
+    .sim-canvas-card {
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .sim-canvas-card h4 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .metric-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .metric-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .metric-val { font-size: 1.25rem; font-weight: 800; color: #fff; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .calib-banner {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: #a7f3d0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Layer Legend */
+    .layer-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .layer-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .layer-num {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #04101f;
+      font-weight: 900;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Car Geometry Interactive Widget */
+    .car-config {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 22px;
+      margin-top: 24px;
+    }
+
+    .formula-box {
+      background: #070b14;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      color: var(--cyan);
+      font-size: 0.98rem;
+      text-align: center;
+      margin: 16px 0;
+      overflow-x: auto;
+    }
+
+    /* Mock App Review Widget */
+    .review-shell {
+      background: #080d18;
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .event-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .event-tab {
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .event-tab.active {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 22px;
+    }
+
+    .cam-quad {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .cam-feed {
+      background: linear-gradient(160deg, #10192d, #090e1c);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cam-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+    }
+
+    .cam-rec {
+      color: var(--rose);
+      font-size: 0.7rem;
+    }
+
+    .cam-note {
+      font-size: 0.82rem;
+      color: #dbeafe;
+      margin-top: 8px;
+    }
+
+    .coach-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .coach-row strong {
+      display: inline-block;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 3px;
+    }
+
+    .coach-what strong { color: var(--rose); }
+    .coach-where strong { color: var(--amber); }
+    .coach-how strong { color: var(--emerald); }
+
+    /* Roadmap */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .phase-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .phase-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .phase-card ul {
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cost-tag {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    footer {
+      padding: 40px 0 60px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 1020px) {
+      .hero, .sim-grid, .car-config, .review-grid { grid-template-columns: 1fr; }
+      .grid-4, .timeline { grid-template-columns: repeat(2, 1fr); }
+      .metrics-bar { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 680px) {
+      .grid-2, .grid-3, .grid-4, .layer-list, .timeline, .cam-quad { grid-template-columns: 1fr; }
+      .metrics-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav>
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot"></span>
+        PROJECT TOFU CUP // 360° DIGITAL WATER COACH
+      </a>
+      <div class="nav-links">
+        <a href="#concept">Concept</a>
+        <a href="#simulator">Live Simulator</a>
+        <a href="#hardware">Hardware</a>
+        <a href="#bom">BOM &amp; Sources</a>
+        <a href="#calibration">360° Calibration</a>
+        <a href="#cameras">4-Cam Ecosystem</a>
+        <a href="#coach">AI Trip Coach</a>
+        <a href="execution_plan.html" style="padding:5px 11px; border-radius:999px; background:rgba(52,211,153,0.14); border:1px solid rgba(52,211,153,0.38); color:#34d399; font-weight:700;">Execution Plan</a>
+        <a href="strategy_schools.html" style="padding:5px 11px; border-radius:999px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.38); color:#fbbf24; font-weight:700;">Red Team &amp; Schools</a>
+        <a href="app_mvp.html" style="padding:5px 11px; border-radius:999px; background:rgba(34,211,238,0.16); border:1px solid rgba(34,211,238,0.45); color:#22d3ee; font-weight:700;">📱 App MVP</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" id="top">
+
+    <!-- HERO SECTION -->
+    <section class="hero" style="border-bottom: 1px solid rgba(148,163,184,0.12);">
+      <div>
+        <span class="section-tag">Initial D Inspired Hardware + AI Telemetry Plan</span>
+        <h1><span class="gradient-text">360° Digital Water Cup</span><br />&amp; AI Driving Skill Coach</h1>
+        <p class="lead">
+          Inspired by Takumi Fujiwara's iconic <em>Initial D</em> Tofu Delivery water cup (YouTube ref: <code>JWAJgIR7c5A</code>),
+          this blueprint combines a <strong>360° wrap-around LED/OLED digital liquid cup</strong>, automatic directional &amp;
+          car-model calibration, optional <strong>4-camera telemetry</strong>, and an app that shows <strong>what, where, and how</strong>
+          to drive smoother and safer.
+        </p>
+
+        <div class="hero-badges">
+          <span class="badge">💧 Real-Time Slosh &amp; Spill Physics</span>
+          <span class="badge">🧭 360° Auto Front/Left/Right/Back Lock</span>
+          <span class="badge">🚗 Car Model + CoG Compensation</span>
+          <span class="badge">📹 Front / Rear / Left / Right Cam Sync</span>
+        </div>
+
+        <div class="btn-row">
+          <a href="#simulator" class="btn btn-primary">▶ Try Live 360° Cup Simulator</a>
+          <a href="execution_plan.html" class="btn btn-ghost" style="border-color:rgba(52,211,153,0.45); color:#a7f3d0;">🛠️ Open Full Execution Plan (Order → Code)</a>
+          <a href="#bom" class="btn btn-ghost">📦 View Hardware BOM</a>
+        </div>
+      </div>
+
+      <div class="visual-frame">
+        <img src="images/hero_cup.jpg" alt="360-degree Digital Water Cup sitting in a sports car center-console cupholder" />
+        <div class="visual-caption">
+          <span><strong>Concept Render:</strong> Frosted 360° glowing digital water sloshing during a corner with amber spill-crest warning.</span>
+          <span class="pill pill-cyan">Anti-Slip Fin Base</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: CONCEPT & HONEST ENGINEERING THOUGHTS -->
+    <section id="concept">
+      <span class="section-tag">01 // Product Evaluation &amp; Honest Reality Check</span>
+      <h2>Why This Idea Works — And the 4 Risks to Solve Early</h2>
+      <p class="lead">
+        Most driving telemetry gadgets dump confusing G-force charts on drivers. A digital water cup turns complex vehicle dynamics into something anyone understands in one glance.
+      </p>
+
+      <div class="callout">
+        <strong>The Secret Physics Behind Initial D:</strong> What actually spills water in a cup is <em>not</em> driving fast—it is <strong>Jerk (<em>da/dt</em>)</strong>, the suddenness of your inputs. A skilled driver can pull 0.8G smoothly through a mountain hairpin without spilling a drop, while an abrupt brake jab at 30 km/h splashes water everywhere. Training smoothness improves <strong>car control, safety, tire grip, EV range, and passenger comfort</strong> all at once.
+      </div>
+
+      <div class="grid-4">
+        <div class="card card-accent-rose">
+          <h3>1. Driver Distraction</h3>
+          <p>Looking down into a cupholder mid-corner is dangerous.</p>
+          <p style="margin-top:8px; color:#e2e8f0;"><strong>Solution:</strong> Use the cup purely as a <em>peripheral ambient glow</em> (calm cyan → amber slosh → red spill ripple + optional subtle splash audio). Save charts &amp; video for post-trip review.</p>
+        </div>
+
+        <div class="card card-accent-amber">
+          <h3>2. Cup Spinning Loose</h3>
+          <p>A smooth cylinder will twist inside a loose cupholder during hard cornering, breaking direction calibration.</p>
+          <p style="margin-top:8px; color:#e2e8f0;"><strong>Solution:</strong> Expandable silicone locking fins at the base (fits 68–88 mm cupholders) + magnetometer twist detection to auto re-lock if bumped.</p>
+        </div>
+
+        <div class="card card-accent-cyan">
+          <h3>3. Parked Car Heat (85°C)</h3>
+          <p>Standard consumer Li-ion pouch batteries swell or become hazardous in summer parked cars.</p>
+          <p style="margin-top:8px; color:#e2e8f0;"><strong>Solution:</strong> Power via <strong>USB-C 12V car adapter</strong> + <strong>supercapacitor</strong> (or automotive LiFePO4 cell) for safe shutdown, ASA/aluminum body, and thermal dimming.</p>
+        </div>
+
+        <div class="card card-accent-emerald">
+          <h3>4. Camera Placement</h3>
+          <p>Putting cameras <em>inside</em> the cup fails because seats, armrests, and the dashboard block exterior views.</p>
+          <p style="margin-top:8px; color:#e2e8f0;"><strong>Solution:</strong> Keep the cup sleek and decoupled; pair it wirelessly with your <strong>phone/dashcam (MVP)</strong> or a <strong>4-Channel Pro Camera Hub (V2/V3)</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: LIVE INTERACTIVE 360° DIGITAL CUP SIMULATOR -->
+    <section id="simulator">
+      <span class="section-tag">02 // Interactive Proof of Concept</span>
+      <h2>Test the 360° Digital Water Physics &amp; Auto-Calibration Live</h2>
+      <p class="lead">
+        Drag the <strong>G-Force Pad</strong> below (or trigger preset driving maneuvers) to watch the <strong>3D Cup</strong> and its unwrapped <strong>360° LED Matrix Strip (64×20 pixels)</strong> react to real damped slosh harmonics, jerk spikes, spills, and random cup-drop auto-calibration.
+      </p>
+
+      <div class="sim-panel">
+        <div class="sim-grid">
+          <!-- Left: Controls & Joystick -->
+          <div class="joystick-box">
+            <canvas id="gPad" width="240" height="240"></canvas>
+            <div style="font-size:0.78rem; color:var(--muted); text-align:center;">
+              Drag dot to steer / brake / accelerate • Release to return to center
+            </div>
+
+            <div class="sim-btns">
+              <button class="sim-btn accent-emerald" onclick="runManeuver('smooth')">Smooth Trail Brake</button>
+              <button class="sim-btn" onclick="runManeuver('brakeJab')">Abrupt Brake Jab</button>
+              <button class="sim-btn" onclick="runManeuver('snapTurn')">Snap Left Turn</button>
+              <button class="sim-btn" onclick="runManeuver('chicane')">S-Curve Slalom</button>
+              <button class="sim-btn accent-amber" onclick="triggerRandomDrop()" style="grid-column: span 2;">
+                🔄 Drop Cup at Random Angle → Auto-Calibrate
+              </button>
+              <button class="sim-btn" onclick="setMode('beginner')" id="btn-beginner">Beginner (62%)</button>
+              <button class="sim-btn active" onclick="setMode('takumi')" id="btn-takumi">Takumi (82%)</button>
+              <button class="sim-btn" onclick="refillCup()" style="grid-column: span 2;">💧 Refill Water &amp; Reset Spills</button>
+            </div>
+          </div>
+
+          <!-- Center: 3D Cylinder Cup -->
+          <div class="sim-canvas-card">
+            <h4>3D Cupholder View (Peripheral Glow)</h4>
+            <canvas id="cup3d" width="290" height="330" style="width:100%; max-width:290px; height:auto;"></canvas>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:6px;">
+              Amber glow = near rim • Red flash + droplets = virtual spill logged
+            </div>
+          </div>
+
+          <!-- Right: Unwrapped 360° LED Strip -->
+          <div class="sim-canvas-card">
+            <h4>Unwrapped 360° Flexible LED Matrix (64 × 20 LEDs)</h4>
+            <canvas id="ledStrip" width="440" height="220" style="width:100%; height:auto; border-radius:10px;"></canvas>
+            <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--cyan); font-weight:700; margin-top:6px; padding:0 6px;">
+              <span>BACK (-180°)</span>
+              <span>LEFT (-90°)</span>
+              <span style="color:var(--emerald);">FRONT (0°)</span>
+              <span>RIGHT (+90°)</span>
+              <span>BACK (+180°)</span>
+            </div>
+            <p style="font-size:0.8rem; color:var(--muted); margin-top:12px; text-align:left;">
+              <strong>How the wrap works:</strong> When you drop the cup at any random rotation (e.g., 137°), the firmware shifts the cylindrical pixel buffer by <code>yawOffset</code> so the slosh wave always lines up accurately with the real car's Front, Back, Left, and Right.
+            </p>
+          </div>
+        </div>
+
+        <div class="calib-banner" id="calibBanner">
+          <span id="calibStatusText">✅ 360° Calibration LOCKED — Pitch/Roll leveled via Gravity; Forward/Left/Right aligned via Kinematics.</span>
+          <span id="calibOffsetBadge" style="font-family:monospace;">Cup Rotation Offset: 0°</span>
+        </div>
+
+        <div class="metrics-bar">
+          <div class="metric-box">
+            <div class="metric-label">Water Remaining</div>
+            <div class="metric-val" id="mWater" style="color:var(--cyan);">100%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Spill Events</div>
+            <div class="metric-val" id="mSpills" style="color:var(--emerald);">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Lateral G (L/R)</div>
+            <div class="metric-val" id="mLat">0.00 G</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Longitudinal G</div>
+            <div class="metric-val" id="mLon">0.00 G</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Instant Jerk</div>
+            <div class="metric-val" id="mJerk" style="color:var(--emerald);">Low</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: HARDWARE & DISPLAY ARCHITECTURE -->
+    <section id="hardware">
+      <span class="section-tag">03 // Inside the Cup — Hardware Blueprint</span>
+      <h2>6-Layer Cylindrical Hardware Architecture</h2>
+      <p class="lead">
+        Standard automotive cupholders allow a <strong>72–80 mm outer diameter</strong> (bend radius <em>R</em> ≈ 36–40 mm).
+        Off-the-shelf commercial HUB75 LED sign panels only bend to <em>R</em> ≥ 100 mm, so the cup uses a custom wrap-around display stack engineered for heat, vibration, and tight curvature.
+      </p>
+
+      <div class="visual-frame">
+        <img src="images/exploded_hardware.jpg" alt="Exploded 6-layer hardware diagram of the 360-degree smart digital water cup" />
+        <div class="visual-caption">
+          <span><strong>Exploded Mechanical &amp; Electronics Stack:</strong> Engineered for 37 mm bend radius, heat dissipation, and anti-rotation cupholder grip.</span>
+          <span class="pill pill-emerald">Automotive Temp Rated (-20°C to +85°C)</span>
+        </div>
+      </div>
+
+      <div class="layer-list">
+        <div class="layer-item">
+          <div class="layer-num">1</div>
+          <div>
+            <h3>Frosted Polycarbonate Diffuser Shell</h3>
+            <p>Translucent matte outer sleeve blends LED pixels into smooth glowing liquid and protects against spills, UV, and impact. Optional subtle <em>Fujiwara Tofu Shop</em> print so light shines through like a backlit paper cup.</p>
+          </div>
+        </div>
+        <div class="layer-item">
+          <div class="layer-num">2</div>
+          <div>
+            <h3>360° Wrap-Around Flexible Display</h3>
+            <p><strong>MVP:</strong> Custom flex-PCB with dense 2020/1515 RGB micro-LEDs (64×20 matrix). <strong>V2 Flagship:</strong> Bendable PI-substrate strip AMOLED curved into a tight cylinder (<em>R</em><sub>min</sub> = 5–10 mm).</p>
+          </div>
+        </div>
+        <div class="layer-item">
+          <div class="layer-num">3</div>
+          <div>
+            <h3>Anodized Aluminum Inner Thermal Core</h3>
+            <p>Acts as a 360° heat sink behind the flexible display via thermally conductive silicone pads—critical because flexible polyimide PCBs cannot dissipate heat on their own inside a warm car cabin.</p>
+          </div>
+        </div>
+        <div class="layer-item">
+          <div class="layer-num">4</div>
+          <div>
+            <h3>Circular Sensor &amp; Compute PCB</h3>
+            <p><strong>ESP32-S3</strong> MCU (BLE 5.0 + Wi-Fi + 60 FPS fluid physics) + <strong>ICM-42688-P</strong> ultra-low-noise 6-axis IMU + <strong>MMC5983MA</strong> magnetometer (twist detection) + <strong>u-blox MAX-M10S</strong> 10 Hz GNSS receiver.</p>
+          </div>
+        </div>
+        <div class="layer-item">
+          <div class="layer-num">5</div>
+          <div>
+            <h3>Heat-Safe Power Pack (USB-C + Supercap / LiFePO4)</h3>
+            <p>Powered by 5V/3A USB-C car port with an internal supercapacitor (or high-temp LiFePO4 cell) to finish logging trip data safely when the engine turns off—no swelling Li-ion pouches.</p>
+          </div>
+        </div>
+        <div class="layer-item">
+          <div class="layer-num">6</div>
+          <div>
+            <h3>Expandable Silicone Anti-Rotation Base</h3>
+            <p>Spring-ribbed elastomer fins lock tightly into standard 68–88 mm cupholders so hard 0.9G turns never spin the cup out of alignment.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:34px;">Display Choice: Path A (MVP) vs. Path B (Flagship V2)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Display Approach</th>
+              <th>Resolution &amp; Look</th>
+              <th>Tight Bend (R ≈ 37 mm)</th>
+              <th>Daylight &amp; Car Heat</th>
+              <th>Est. Unit Panel Cost</th>
+              <th>Recommended Stage</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Path A: Custom Flex-PCB Micro-LED + Frosted Diffuser</strong><br /><span style="color:var(--muted); font-size:0.82rem;">64 × 20 WS2812B-2020 / SK6812-1515 LEDs</span></td>
+              <td>Glowing cyber-liquid waves &amp; ripples; truly seamless 360° wrap with zero seam bezel</td>
+              <td><span class="pill pill-emerald">Excellent</span> (native FPC flex)</td>
+              <td>Very bright in sunlight; handles cabin heat easily when capped at 30–40% brightness</td>
+              <td><strong>$12 – $25</strong></td>
+              <td><span class="pill pill-cyan">Phase 1 MVP (Start Here)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Path B: Wrap-Around Flexible Strip AMOLED</strong><br /><span style="color:var(--muted); font-size:0.82rem;">5.5"–6.5" PI-substrate curved OLED + MIPI-DSI SoC</span></td>
+              <td>Razor-sharp HD water, foam, bubbles, Japanese markings &amp; numeric overlays</td>
+              <td><span class="pill pill-emerald">Great</span> (MBR 5–10 mm, 1-axis cylinder)</td>
+              <td>Good contrast; requires strict thermal throttling &amp; narrow vertical seam alignment</td>
+              <td><strong>$60 – $150+</strong></td>
+              <td><span class="pill pill-amber">Phase 3 Commercial Flagship</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout" style="margin-top:26px;">
+        <strong>💡 Design Upgrade from Reviewing the 1:00 Video Frame (<code>JWAJgIR7c5A</code>):</strong> In the actual <em>Initial D</em> scene, the signature visual is the water <strong>swirling smoothly around the inner top rim</strong> from a slightly elevated driver's angle. Adding an optional <strong>1.43" or 2.1" Round AMOLED top inset</strong> (e.g., Waveshare 466×466 round AMOLED) or a glowing inner-rim LED ring lets the driver see <em>both</em> the 360° glowing outer wall and the authentic top-down swirling meniscus!
+      </div>
+    </section>
+
+    <!-- SECTION 3B: COMPLETE HARDWARE BOM & VERIFIED SUPPLIERS -->
+    <section id="bom">
+      <span class="section-tag">03B // Complete Hardware Bill of Materials &amp; Sourcing Guide</span>
+      <h2>Exact Parts, Specs, Pricing &amp; Where to Buy Them</h2>
+      <p class="lead">
+        Every component below is an off-the-shelf, production-viable part verified across Tier-1 electronics distributors, PCB fabs, and automotive camera vendors. Filter by subsystem to plan either a <strong>DIY prototype</strong> or <strong>production sourcing</strong>.
+      </p>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
+        <button class="sim-btn active" id="bom-all" onclick="filterBom('all')">All Subsystems (15 Parts)</button>
+        <button class="sim-btn" id="bom-core" onclick="filterBom('core')">🧠 Core Compute &amp; Sensors</button>
+        <button class="sim-btn" id="bom-display" onclick="filterBom('display')">✨ 360° &amp; Top Displays</button>
+        <button class="sim-btn" id="bom-power" onclick="filterBom('power')">⚡ Automotive Power &amp; Safety</button>
+        <button class="sim-btn" id="bom-mech" onclick="filterBom('mech')">🛠️ Enclosure, Diffuser &amp; Cooling</button>
+        <button class="sim-btn" id="bom-ext" onclick="filterBom('ext')">📹 OBD-II &amp; 4-Camera Ecosystem</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="bomTable">
+          <thead>
+            <tr>
+              <th>Subsystem</th>
+              <th>Exact Part / Model</th>
+              <th>Role &amp; Key Specs</th>
+              <th>Est. Cost (1-Unit Proto / Vol)</th>
+              <th>Verified Sources / Suppliers</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- CORE COMPUTE & SENSORS -->
+            <tr data-cat="core">
+              <td><span class="pill pill-cyan">Core MCU</span></td>
+              <td><strong>Espressif ESP32-S3-WROOM-1-N16R8</strong><br /><span style="color:var(--muted); font-size:0.8rem;">(DevKitC for breadboard MVP)</span></td>
+              <td>Dual-core 240 MHz MCU, 16MB Flash + 8MB PSRAM, BLE 5.0 + Wi-Fi. Runs 60 FPS fluid slosh physics, LED DMA, and EKF calibration.</td>
+              <td><strong>$4.80 – $5.50</strong> module<br /><span style="color:var(--muted); font-size:0.8rem;">(~$6–$9 DevKit / ~$1.90–$3 IC vol)</span></td>
+              <td>
+                <a href="https://www.digikey.com/en/products/result?keywords=ESP32-S3-WROOM-1-N16R8" target="_blank" rel="noopener" style="color:var(--cyan);">DigiKey</a> •
+                <a href="https://www.mouser.com/c/?q=ESP32-S3-WROOM-1" target="_blank" rel="noopener" style="color:var(--cyan);">Mouser</a> •
+                <a href="https://www.lcsc.com/search?q=ESP32-S3-WROOM-1-N16R8" target="_blank" rel="noopener" style="color:var(--cyan);">LCSC</a>
+              </td>
+            </tr>
+            <tr data-cat="core">
+              <td><span class="pill pill-cyan">Primary IMU</span></td>
+              <td><strong>TDK InvenSense ICM-42688-P</strong><br /><span style="color:var(--muted); font-size:0.8rem;">6-Axis Accel + Gyro</span></td>
+              <td>Ultra-low noise (~2.8 mdps/√Hz), up to 32 kHz sampling, low group delay. Measures lateral/longitudinal G-force and crisp jerk spikes.</td>
+              <td><strong>$12 – $16</strong> loose IC<br /><span style="color:var(--muted); font-size:0.8rem;">(~$42 eval board; drops at reel qty)</span></td>
+              <td>
+                <a href="https://www.digikey.com/en/products/result?keywords=ICM-42688-P" target="_blank" rel="noopener" style="color:var(--cyan);">DigiKey</a> •
+                <a href="https://www.mouser.com/c/?q=ICM-42688-P" target="_blank" rel="noopener" style="color:var(--cyan);">Mouser</a> •
+                <a href="https://www.lcsc.com/search?q=ICM-42688-P" target="_blank" rel="noopener" style="color:var(--cyan);">LCSC</a>
+              </td>
+            </tr>
+            <tr data-cat="core">
+              <td><span class="pill pill-cyan">Twist Sensor</span></td>
+              <td><strong>MEMSIC MMC5983MA</strong><br /><span style="color:var(--muted); font-size:0.8rem;">3-Axis Magnetometer</span></td>
+              <td>High-sensitivity magnetic sensor used as a relative cup-twist detector so firmware spots if the cup rotates inside the cupholder.</td>
+              <td><strong>$1.35 – $2.50</strong> IC<br /><span style="color:var(--muted); font-size:0.8rem;">(~$12–$14 SparkFun Qwiic breakout)</span></td>
+              <td>
+                <a href="https://www.sparkfun.com/search/results?term=MMC5983MA" target="_blank" rel="noopener" style="color:var(--cyan);">SparkFun</a> •
+                <a href="https://www.lcsc.com/search?q=MMC5983MA" target="_blank" rel="noopener" style="color:var(--cyan);">LCSC</a> •
+                <a href="https://www.digikey.com/en/products/result?keywords=MMC5983MA" target="_blank" rel="noopener" style="color:var(--cyan);">DigiKey</a>
+              </td>
+            </tr>
+            <tr data-cat="core">
+              <td><span class="pill pill-cyan">10Hz GNSS</span></td>
+              <td><strong>u-blox MAX-M10S-00B</strong><br /><span style="color:var(--muted); font-size:0.8rem;">+ 18×18 mm Ceramic Patch Antenna</span></td>
+              <td>Concurrent GPS/Galileo/GLONASS/BeiDou at 10 Hz. Provides speed for Forward auto-calibration, route maps, and UTC camera sync.</td>
+              <td><strong>$11 – $12.50</strong> module<br /><span style="color:var(--muted); font-size:0.8rem;">(~$45–$50 SparkFun Qwiic breakout)</span></td>
+              <td>
+                <a href="https://www.digikey.com/en/products/result?keywords=MAX-M10S-00B" target="_blank" rel="noopener" style="color:var(--cyan);">DigiKey</a> •
+                <a href="https://www.mouser.com/c/?q=MAX-M10S" target="_blank" rel="noopener" style="color:var(--cyan);">Mouser</a> •
+                <a href="https://www.sparkfun.com/search/results?term=MAX-M10S" target="_blank" rel="noopener" style="color:var(--cyan);">SparkFun</a>
+              </td>
+            </tr>
+
+            <!-- DISPLAYS -->
+            <tr data-cat="display">
+              <td><span class="pill pill-emerald">360° Display (MVP)</span></td>
+              <td><strong>Custom Flex-PCB + WS2812B-2020</strong><br /><span style="color:var(--muted); font-size:0.8rem;">64 × 20 LED Matrix (~235 × 70 mm FPC)</span></td>
+              <td>2.0×2.0 mm addressable RGB LEDs on polyimide flex PCB wrapped seamlessly at R=37 mm. Daylight bright, heat-tolerant, zero seam bezel.</td>
+              <td><strong>$25 – $45</strong> (5 flex PCBs)<br /><span style="color:var(--muted); font-size:0.8rem;">+ $0.02–$0.05/LED (~$25–$40 LEDs)</span></td>
+              <td>
+                <a href="https://jlcpcb.com/capabilities/flex-pcb-capabilities" target="_blank" rel="noopener" style="color:var(--cyan);">JLCPCB Flex</a> •
+                <a href="https://www.pcbway.com/pcb_prototype/Flexible_PCB.html" target="_blank" rel="noopener" style="color:var(--cyan);">PCBWay</a> •
+                <a href="https://www.lcsc.com/search?q=WS2812B-2020" target="_blank" rel="noopener" style="color:var(--cyan);">LCSC LEDs</a>
+              </td>
+            </tr>
+            <tr data-cat="display">
+              <td><span class="pill pill-amber">360° Display (V2)</span></td>
+              <td><strong>5.5"–6.5" Bendable Flexible AMOLED</strong><br /><span style="color:var(--muted); font-size:0.8rem;">PI-Substrate Strip + MIPI Driver Board</span></td>
+              <td>HD wrap-around flexible OLED (R<sub>min</sub> 5–10 mm) for photorealistic waves, bubbles, Japanese tofu-shop markings, and live gauges.</td>
+              <td><strong>$40 – $100+</strong> sample<br /><span style="color:var(--muted); font-size:0.8rem;">(B2B quotes drop sharply at 500+ qty)</span></td>
+              <td>
+                <a href="https://www.panoxdisplay.com/" target="_blank" rel="noopener" style="color:var(--cyan);">Panox Display</a> •
+                <a href="https://www.wisecocodisplay.com/" target="_blank" rel="noopener" style="color:var(--cyan);">Wisecoco</a> •
+                <a href="https://www.alibaba.com/trade/search?SearchText=flexible+AMOLED+display+module" target="_blank" rel="noopener" style="color:var(--cyan);">Alibaba OEM</a>
+              </td>
+            </tr>
+            <tr data-cat="display">
+              <td><span class="pill pill-emerald">Top Rim (Optional)</span></td>
+              <td><strong>Waveshare 1.43" / 2.1" Round AMOLED</strong><br /><span style="color:var(--muted); font-size:0.8rem;">466×466 Circular Screen Inset</span></td>
+              <td>Recessed top-surface circular display recreating the exact top-down swirling water meniscus seen at 1:00 in the <em>Initial D</em> clip.</td>
+              <td><strong>$30 – $45</strong> retail<br /><span style="color:var(--muted); font-size:0.8rem;">(Includes ESP32-S3 dev variant option)</span></td>
+              <td>
+                <a href="https://www.waveshare.com/catalogsearch/result/?q=round+AMOLED" target="_blank" rel="noopener" style="color:var(--cyan);">Waveshare</a> •
+                <a href="https://www.robotshop.com/search?q=waveshare+amoled" target="_blank" rel="noopener" style="color:var(--cyan);">RobotShop</a>
+              </td>
+            </tr>
+
+            <!-- POWER & SAFETY -->
+            <tr data-cat="power">
+              <td><span class="pill pill-rose">Auto Buck Reg</span></td>
+              <td><strong>TI TPS54302DDCR + SMBJ24A TVS</strong><br /><span style="color:var(--muted); font-size:0.8rem;">4.5–28V Input → 5V / 3A Output</span></td>
+              <td>Automotive-temp (-40°C to +125°C) synchronous step-down regulator + transient surge diode for safe 12V/USB-C car power delivery.</td>
+              <td><strong>$0.25 – $0.45</strong> (LCSC)<br /><span style="color:var(--muted); font-size:0.8rem;">(~$2–$12 single-unit Western dist.)</span></td>
+              <td>
+                <a href="https://www.lcsc.com/search?q=TPS54302DDCR" target="_blank" rel="noopener" style="color:var(--cyan);">LCSC</a> •
+                <a href="https://www.digikey.com/en/products/result?keywords=TPS54302DDCR" target="_blank" rel="noopener" style="color:var(--cyan);">DigiKey</a> •
+                <a href="https://www.ti.com/product/TPS54302" target="_blank" rel="noopener" style="color:var(--cyan);">Texas Instruments</a>
+              </td>
+            </tr>
+            <tr data-cat="power">
+              <td><span class="pill pill-rose">Heat-Safe Backup</span></td>
+              <td><strong>Kyocera AVX SCMT / CDE DGH 5.5V 5F</strong><br /><span style="color:var(--muted); font-size:0.8rem;">Automotive Supercapacitor (-40°C to +85°C)</span></td>
+              <td>Safely flushes SD/Flash trip logs when ignition cuts off—zero fire or swelling risk in 85°C parked summer cabins.</td>
+              <td><strong>$5.50 – $9.00</strong> single<br /><span style="color:var(--muted); font-size:0.8rem;">(~$2.50–$4.00 at batch volume)</span></td>
+              <td>
+                <a href="https://www.mouser.com/c/passive-components/capacitors/supercapacitors-ultracapacitors/?q=5.5V%205F" target="_blank" rel="noopener" style="color:var(--cyan);">Mouser</a> •
+                <a href="https://www.digikey.com/en/products/result?keywords=5.5V+5F+supercapacitor" target="_blank" rel="noopener" style="color:var(--cyan);">DigiKey</a>
+              </td>
+            </tr>
+            <tr data-cat="power">
+              <td><span class="pill pill-amber">Optional Cordless</span></td>
+              <td><strong>18650 LiFePO4 Cell + TI BQ24640 / MCP73223</strong><br /><span style="color:var(--muted); font-size:0.8rem;">3.2V Nominal / 3.65V Safe Charge + NTC</span></td>
+              <td>If cordless operation is desired, LiFePO4 handles automotive cabin heat far safer than LiPo; pair with NTC thermistor thermal cutoff.</td>
+              <td><strong>$3 – $6</strong> IC + <strong>$4–$6</strong> cell</td>
+              <td>
+                <a href="https://www.digikey.com/en/products/result?keywords=LiFePO4+charger+IC" target="_blank" rel="noopener" style="color:var(--cyan);">DigiKey</a> •
+                <a href="https://www.mouser.com/c/?q=MCP73223" target="_blank" rel="noopener" style="color:var(--cyan);">Mouser</a>
+              </td>
+            </tr>
+
+            <!-- MECHANICAL & COOLING -->
+            <tr data-cat="mech">
+              <td><span class="pill pill-cyan">Diffuser Shell</span></td>
+              <td><strong>Frosted Polycarbonate / SLA Clear Resin</strong><br /><span style="color:var(--muted); font-size:0.8rem;">76–80 mm OD Cylindrical Sleeve</span></td>
+              <td>Bead-blasted/frosted light-diffusing outer cup wall turns discrete LED pixels into smooth glowing liquid and protects from spills/UV.</td>
+              <td><strong>$15 – $40</strong> (SLA frosted)<br /><span style="color:var(--muted); font-size:0.8rem;">($40–$90 CNC PC; ~$2–$4 injection molded)</span></td>
+              <td>
+                <a href="https://jlc3dp.com/" target="_blank" rel="noopener" style="color:var(--cyan);">JLC3DP / JLCCNC</a> •
+                <a href="https://www.pcbway.com/rapid-prototyping/" target="_blank" rel="noopener" style="color:var(--cyan);">PCBWay</a> •
+                <a href="https://www.xometry.com/" target="_blank" rel="noopener" style="color:var(--cyan);">Xometry</a>
+              </td>
+            </tr>
+            <tr data-cat="mech">
+              <td><span class="pill pill-cyan">Thermal Core</span></td>
+              <td><strong>CNC Anodized Aluminum Sleeve + TIM Pad</strong><br /><span style="color:var(--muted); font-size:0.8rem;">6061-T6 Inner Tube (R ≈ 36 mm)</span></td>
+              <td>Pulls heat out of the flexible LED/AMOLED backing via thermally conductive silicone pad so LEDs never color-shift or overheat.</td>
+              <td><strong>$25 – $70</strong> CNC proto<br /><span style="color:var(--muted); font-size:0.8rem;">(~$3–$6 extruded tube in production)</span></td>
+              <td>
+                <a href="https://jlccnc.com/" target="_blank" rel="noopener" style="color:var(--cyan);">JLCCNC</a> •
+                <a href="https://www.pcbway.com/rapid-prototyping/cnc-machining/" target="_blank" rel="noopener" style="color:var(--cyan);">PCBWay CNC</a>
+              </td>
+            </tr>
+            <tr data-cat="mech">
+              <td><span class="pill pill-cyan">Locking Base</span></td>
+              <td><strong>ASA Chassis + Shore 50A Silicone Grip Fins</strong><br /><span style="color:var(--muted); font-size:0.8rem;">UV &amp; Heat-Resistant Base (Fits 68–88 mm)</span></td>
+              <td>ASA plastic resists car dashboard warping (unlike PLA); compressible silicone ribs lock rotation tightly during 0.9G cornering.</td>
+              <td><strong>$5 – $20</strong> (3D-print ASA)<br /><span style="color:var(--muted); font-size:0.8rem;">+ ~$10–$20 urethane/silicone cast fins</span></td>
+              <td>
+                <a href="https://jlc3dp.com/" target="_blank" rel="noopener" style="color:var(--cyan);">JLC3DP (ASA)</a> •
+                <a href="https://www.pcbway.com/rapid-prototyping/urethane-casting/" target="_blank" rel="noopener" style="color:var(--cyan);">PCBWay Silicone</a>
+              </td>
+            </tr>
+
+            <!-- OBD-II & MULTI-CAMERA -->
+            <tr data-cat="ext">
+              <td><span class="pill pill-emerald">Vehicle Bus</span></td>
+              <td><strong>OBDLink CX BLE 5.1</strong> or <strong>Vgate vLinker MC+</strong><br /><span style="color:var(--muted); font-size:0.8rem;">Plug-and-Play BLE OBD-II Dongle</span></td>
+              <td>Auto-reads car <strong>VIN</strong> (sets car model &amp; CoG automatically) plus live RPM, throttle %, brake pressure, wheel speeds &amp; steering angle.</td>
+              <td><strong>$43 – $80</strong> retail<br /><span style="color:var(--muted); font-size:0.8rem;">(Vgate ~$43–$60 / OBDLink ~$79.95)</span></td>
+              <td>
+                <a href="https://www.obdlink.com/products/obdlink-cx/" target="_blank" rel="noopener" style="color:var(--cyan);">OBDLink</a> •
+                <a href="https://www.vgatemall.com/" target="_blank" rel="noopener" style="color:var(--cyan);">Vgate Official</a>
+              </td>
+            </tr>
+            <tr data-cat="ext">
+              <td><span class="pill pill-amber">4-Cam Hub (Pro)</span></td>
+              <td><strong>4-Ch AHD (IMX335)</strong> or <strong>4-Ch GMSL2 (IMX678)</strong><br /><span style="color:var(--muted); font-size:0.8rem;">Front / Rear / Left / Right Sony STARVIS Kits</span></td>
+              <td><strong>AHD 1080p:</strong> Affordable 4-ch mobile DVR hub.<br /><strong>GMSL2 4K HDR:</strong> Uncompressed low-latency coax + hardware FSYNC for AI lane/blind-spot vision.</td>
+              <td><strong>$150 – $350</strong> (4-Ch AHD)<br /><span style="color:var(--muted); font-size:0.8rem;"><strong>$800 – $2,500+</strong> (4-Ch GMSL2 dev kit)</span></td>
+              <td>
+                <a href="https://www.e-consystems.com/gmsl-cameras.asp" target="_blank" rel="noopener" style="color:var(--cyan);">e-con Systems</a> •
+                <a href="https://www.framos.com/" target="_blank" rel="noopener" style="color:var(--cyan);">FRAMOS</a> •
+                <a href="https://www.alibaba.com/trade/search?SearchText=4+channel+AHD+mobile+DVR+IMX335" target="_blank" rel="noopener" style="color:var(--cyan);">Alibaba 4-Ch AHD</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-warn" style="margin-top:20px;">
+        <strong>Smart Sourcing Strategy for Your First Prototype:</strong> Buy breadboard-ready breakout modules first (<strong>ESP32-S3-DevKitC</strong> + <strong>ICM-42688-P</strong> + <strong>SparkFun Qwiic MMC5983MA</strong> + <strong>SparkFun MAX-M10S</strong> + <strong>JLCPCB WS2812B-2020 Flex PCB</strong>) to prove the fluid physics and 360° auto-calibration in 2–3 weeks (~$110–$160 total with breakouts). Once validated, collapse all sensors onto one custom 65 mm circular PCB at JLCPCB/LCSC to drop unit BOM to <strong>~$35–$48</strong>!
+      </div>
+    </section>
+
+    <!-- SECTION 4: 360° AUTO-CALIBRATION & CAR MODEL GEOMETRY -->
+    <section id="calibration">
+      <span class="section-tag">04 // Sensor Fusion &amp; Vehicle Geometry</span>
+      <h2>Automatic 360° Direction Lock &amp; Car-Model Position Compensation</h2>
+      <p class="lead">
+        Because the cup is round, you should be able to drop it into any car at any angle—and never manually align arrows. Here is how the firmware automatically learns <strong>Up/Down, Front/Back, Left/Right</strong>, and corrects for <strong>where the cup sits inside your specific car model</strong>.
+      </p>
+
+      <div class="visual-frame">
+        <img src="images/calibration_diagram.jpg" alt="Top-down sports car blueprint showing 360-degree cup calibration vectors and Center of Gravity offset" />
+        <div class="visual-caption">
+          <span><strong>Vehicle Dynamics Coordinate Alignment:</strong> Translating raw cupholder IMU readings into true chassis Center-of-Gravity forces.</span>
+          <span class="pill pill-cyan">Online EKF Auto-Alignment</span>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:24px;">
+        <div class="card card-accent-cyan">
+          <span class="pill pill-cyan" style="margin-bottom:10px;">Step 1 • 0–2 Seconds (Parked)</span>
+          <h3>Pitch &amp; Roll Leveling (Gravity)</h3>
+          <p>When the car is still (zero GNSS speed &amp; low IMU variance), the accelerometer measures pure gravity <strong>g</strong>. That instantly determines true vertical Up/Down—canceling out tilted 5°–15° cupholders automatically.</p>
+        </div>
+        <div class="card card-accent-emerald">
+          <span class="pill pill-emerald" style="margin-bottom:10px;">Step 2 • 10–30 Seconds (Driving)</span>
+          <h3>360° Forward / Back / Left / Right</h3>
+          <p>Gravity cannot find Forward. Instead, when the car accelerates or brakes in a straight line (gyro yaw rate ≈ 0 while GNSS/OBD speed rises or falls), the horizontal force vector points straight <strong>Forward</strong>. The first turn then cross-checks centripetal force (<em>a</em><sub>lat</sub> = <em>v</em> · <em>ω</em><sub>z</sub>) at 90° to verify Left vs. Right with 100% certainty.</p>
+        </div>
+        <div class="card card-accent-amber">
+          <span class="pill pill-amber" style="margin-bottom:10px;">Step 3 • Continuous</span>
+          <h3>Online EKF &amp; Twist Recovery</h3>
+          <p>An Extended Kalman Filter refines the rotation matrix to within ±1° continuously. If someone twists the cup mid-drive, a sudden magnetometer jump vs. gyro triggers a brief shimmer and automatic re-lock on the next maneuver.</p>
+        </div>
+      </div>
+
+      <!-- Interactive Car Model & Lever Arm Demo -->
+      <div class="car-config">
+        <div class="card">
+          <h3>Why Car Model &amp; Cup Position Matter</h3>
+          <p>
+            A cup sitting near the front windshield or in the rear console swings faster during sharp turns than the car's true <strong>Center of Gravity (CoG)</strong>. To calculate accurate vehicle dynamics and fair driving scores, the firmware subtracts this <strong>lever-arm effect</strong>:
+          </p>
+          <div class="formula-box">
+            a<sub>CoG</sub> = a<sub>cup</sub> − (α × r) − ω × (ω × r)
+          </div>
+          <p style="font-size:0.86rem;">
+            <strong>r</strong> = 3D distance vector from the car's CoG to the cupholder • <strong>ω</strong> = angular velocity (gyro) • <strong>α</strong> = angular acceleration.
+          </p>
+          <p style="margin-top:10px; font-size:0.88rem; color:#dbeafe;">
+            <strong>Zero-Effort Setup:</strong> Plug in an optional BLE OBD-II dongle to auto-detect your exact car via <strong>VIN</strong> (or pick Make/Model/Year in the app), then tap where you placed the cup.
+          </p>
+        </div>
+
+        <div class="card" style="border-color:var(--border-strong);">
+          <h3>Interactive Car &amp; Cupholder Profile Preview</h3>
+          <p style="margin-bottom:14px;">Select a vehicle class and cupholder location to see how calibration parameters adapt:</p>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <button class="sim-btn active" id="car-coupe" onclick="selectCar('coupe')">🏎️ Sports Coupe (GR86 / AE86)</button>
+            <button class="sim-btn" id="car-sedan" onclick="selectCar('sedan')">🚘 Sport Sedan (Civic / Model 3)</button>
+            <button class="sim-btn" id="car-suv" onclick="selectCar('suv')">🚙 Family SUV (RAV4 / CR-V)</button>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+            <button class="sim-btn active" id="pos-center" onclick="selectPos('center')">Center Console</button>
+            <button class="sim-btn" id="pos-dash" onclick="selectPos('dash')">Front Dash Left</button>
+            <button class="sim-btn" id="pos-door" onclick="selectPos('door')">Door Pocket</button>
+            <button class="sim-btn" id="pos-rear" onclick="selectPos('rear')">Rear Armrest</button>
+          </div>
+
+          <div class="grid-2" style="gap:10px;">
+            <div class="metric-box" style="text-align:left;">
+              <div class="metric-label">Lever Arm Vector r (x, y, z)</div>
+              <div class="metric-val" id="cfgVec" style="font-size:1rem; color:var(--cyan);">+0.25m, 0.00m, +0.12m</div>
+            </div>
+            <div class="metric-box" style="text-align:left;">
+              <div class="metric-label">Vehicle CoG Height / Wheelbase</div>
+              <div class="metric-val" id="cfgSpecs" style="font-size:1rem;">0.46m / 2.57m</div>
+            </div>
+            <div class="metric-box" style="text-align:left;">
+              <div class="metric-label">Safe Smooth Lateral Limit</div>
+              <div class="metric-val" id="cfgLatLim" style="font-size:1rem; color:var(--emerald);">0.85 G (Low Roll)</div>
+            </div>
+            <div class="metric-box" style="text-align:left;">
+              <div class="metric-label">Jerk Spill Sensitivity</div>
+              <div class="metric-val" id="cfgJerkLim" style="font-size:1rem; color:var(--amber);">Tuned for Crisp Turn-In</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: 4-CAMERA ECOSYSTEM & TELEMETRY SYNC -->
+    <section id="cameras">
+      <span class="section-tag">05 // Front, Rear, Left &amp; Right Cameras + Telemetry</span>
+      <h2>Modular 4-Camera Ecosystem &amp; Time-Synchronized Data</h2>
+      <p class="lead">
+        Combining <strong>360° surround video</strong> with cup telemetry turns every spill or harsh-braking pin into visual proof—showing lane position, apex lines, tailgating distance, and blind-spot safety.
+      </p>
+
+      <div class="visual-frame">
+        <img src="images/ecosystem_cameras.jpg" alt="Isometric JDM sports coupe with front, rear, left, and right camera cones connected to digital water cup and mobile app" />
+        <div class="visual-caption">
+          <span><strong>Full Surround Ecosystem:</strong> 4-channel exterior views synchronized via GPS UTC time with the 360° Cup &amp; Mobile AI Coach.</span>
+          <span class="pill pill-cyan">Hardware FSYNC + In-Band SEI Telemetry</span>
+        </div>
+      </div>
+
+      <!-- Inline SVG System Data Flow -->
+      <div class="card" style="margin-top:24px; overflow-x:auto;">
+        <h3 style="margin-bottom:14px;">How All 4 Nodes Communicate Together</h3>
+        <svg viewBox="0 0 980 230" style="width:100%; min-width:720px; height:auto; display:block;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee" />
+            </marker>
+            <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+            </marker>
+          </defs>
+
+          <!-- Node 1: Smart Cup -->
+          <rect x="16" y="24" width="210" height="175" rx="14" fill="#0d172c" stroke="#22d3ee" stroke-width="2" />
+          <text x="121" y="52" fill="#22d3ee" font-size="13" font-weight="800" text-anchor="middle">1. 360° SMART CUP</text>
+          <text x="121" y="78" fill="#cbd5e1" font-size="11.5" text-anchor="middle">ICM-42688-P (1kHz IMU)</text>
+          <text x="121" y="98" fill="#cbd5e1" font-size="11.5" text-anchor="middle">u-blox MAX-M10S (10Hz GPS)</text>
+          <text x="121" y="118" fill="#cbd5e1" font-size="11.5" text-anchor="middle">ESP32-S3 Fluid &amp; EKF Engine</text>
+          <text x="121" y="138" fill="#cbd5e1" font-size="11.5" text-anchor="middle">360° Flex LED / OLED Wrap</text>
+          <rect x="44" y="156" width="154" height="26" rx="6" fill="rgba(34,211,238,0.14)" />
+          <text x="121" y="173" fill="#22d3ee" font-size="11" font-weight="700" text-anchor="middle">100Hz Telemetry + Spill Flags</text>
+
+          <!-- Node 2: OBD-II -->
+          <rect x="275" y="128" width="185" height="71" rx="12" fill="#0d172c" stroke="#34d399" stroke-width="1.8" />
+          <text x="367" y="152" fill="#34d399" font-size="12" font-weight="800" text-anchor="middle">2. BLE OBD-II (OPTIONAL)</text>
+          <text x="367" y="172" fill="#cbd5e1" font-size="11" text-anchor="middle">Auto-VIN • RPM • Throttle</text>
+          <text x="367" y="188" fill="#cbd5e1" font-size="11" text-anchor="middle">Brake Pressure • Steering Angle</text>
+
+          <!-- Node 3: 4-Cam Hub -->
+          <rect x="275" y="24" width="185" height="84" rx="12" fill="#0d172c" stroke="#f59e0b" stroke-width="1.8" />
+          <text x="367" y="48" fill="#f59e0b" font-size="12" font-weight="800" text-anchor="middle">3. 4-CAM HUB (PRO KIT)</text>
+          <text x="367" y="68" fill="#cbd5e1" font-size="11" text-anchor="middle">Front • Rear • Left • Right</text>
+          <text x="367" y="86" fill="#cbd5e1" font-size="11" text-anchor="middle">AHD / GMSL2 + FSYNC + H.265</text>
+
+          <!-- Node 4: Mobile App -->
+          <rect x="520" y="24" width="200" height="175" rx="14" fill="#0d172c" stroke="#60a5fa" stroke-width="2" />
+          <text x="620" y="52" fill="#60a5fa" font-size="13" font-weight="800" text-anchor="middle">4. COMPANION APP</text>
+          <text x="620" y="78" fill="#cbd5e1" font-size="11.5" text-anchor="middle">GPS-UTC Time Alignment</text>
+          <text x="620" y="98" fill="#cbd5e1" font-size="11.5" text-anchor="middle">Car Model CoG Database</text>
+          <text x="620" y="118" fill="#cbd5e1" font-size="11.5" text-anchor="middle">4-Cam + 3D Cup Replay</text>
+          <text x="620" y="138" fill="#cbd5e1" font-size="11.5" text-anchor="middle">G-G Circle &amp; Smoothness Log</text>
+          <rect x="546" y="156" width="148" height="26" rx="6" fill="rgba(96,165,250,0.16)" />
+          <text x="620" y="173" fill="#93c5fd" font-size="11" font-weight="700" text-anchor="middle">BLE 5.0 + Wi-Fi Direct Sync</text>
+
+          <!-- Node 5: AI Coach -->
+          <rect x="774" y="24" width="190" height="175" rx="14" fill="#0d172c" stroke="#34d399" stroke-width="2" />
+          <text x="869" y="52" fill="#34d399" font-size="13" font-weight="800" text-anchor="middle">5. AI DRIVING COACH</text>
+          <text x="869" y="78" fill="#cbd5e1" font-size="11.5" text-anchor="middle">WHAT happened (Jerk/Spill)</text>
+          <text x="869" y="98" fill="#cbd5e1" font-size="11.5" text-anchor="middle">WHERE (Corner / GPS Pin)</text>
+          <text x="869" y="118" fill="#cbd5e1" font-size="11.5" text-anchor="middle">HOW to improve skill</text>
+          <text x="869" y="138" fill="#cbd5e1" font-size="11.5" text-anchor="middle">Safety (Lane / Gap / Blindspot)</text>
+          <rect x="798" y="156" width="142" height="26" rx="6" fill="rgba(52,211,153,0.15)" />
+          <text x="869" y="173" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">Route Records &amp; Trends</text>
+
+          <!-- Connections -->
+          <path d="M 226 66 L 267 66" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)" />
+          <path d="M 226 112 L 512 112" stroke="#22d3ee" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)" />
+          <path d="M 460 66 L 512 66" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)" />
+          <path d="M 460 163 L 512 163" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)" />
+          <path d="M 720 112 L 766 112" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrowGreen)" />
+        </svg>
+      </div>
+
+      <h3 style="margin-top:28px;">Smart 3-Tier Camera Rollout (Avoid Over-Engineering on Day 1)</h3>
+      <div class="grid-3" style="margin-top:14px;">
+        <div class="card card-accent-cyan">
+          <span class="pill pill-cyan">Tier 1 • MVP (Zero Extra Hardware)</span>
+          <h3 style="margin-top:8px;">Smartphone Dual-Cam</h3>
+          <p>Mount your phone on the windshield. The app records front road + interior steering-hand video simultaneously and locks it directly to the cup's 100 Hz BLE telemetry stream.</p>
+        </div>
+        <div class="card card-accent-amber">
+          <span class="pill pill-amber">Tier 2 • Software Scale</span>
+          <h3 style="margin-top:8px;">BYO Dashcam / Action Cam Sync</h3>
+          <p>Auto-import clips from existing 2–4 ch dashcams, Tesla USB Sentry/Dashcam, GoPro, or Insta360. The app auto-aligns video frames via GPS UTC timestamps + brake/bump spike matching.</p>
+        </div>
+        <div class="card card-accent-emerald">
+          <span class="pill pill-emerald">Tier 3 • Flagship Pro Kit</span>
+          <h3 style="margin-top:8px;">Dedicated 4-Channel Hub</h3>
+          <p>Glovebox SoC hub (Ambarella / Rockchip) + 4× 1080p AHD or GMSL2 mini-cameras (Front, Rear, and adhesive under-mirror or interior B-pillar Side cams) with hardware FSYNC &amp; embedded telemetry.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: APP & AI DRIVING COACH ("WHAT / WHERE / HOW") -->
+    <section id="coach">
+      <span class="section-tag">06 // Post-Trip Review &amp; AI Coaching UX</span>
+      <h2>Interactive Preview: "What, Where &amp; How to Improve"</h2>
+      <p class="lead">
+        Every time water spills—or you nail a buttery-smooth corner—the app pins that exact spot on your route map with synced 4-camera footage, a G-G friction circle, and plain-English coaching. Click the 3 trip events below to inspect how it works:
+      </p>
+
+      <div class="review-shell">
+        <div class="event-tabs">
+          <button class="event-tab active" id="tab-0" onclick="selectEvent(0)">🔴 Pin 1: KM 4.2 Exit Ramp Spill (0.64G)</button>
+          <button class="event-tab" id="tab-1" onclick="selectEvent(1)">🟡 Pin 2: KM 8.7 Highway Lane Change (Safety)</button>
+          <button class="event-tab" id="tab-2" onclick="selectEvent(2)">🟢 Pin 3: KM 12.1 Hairpin — Personal Best Smoothness!</button>
+        </div>
+
+        <div class="review-grid">
+          <!-- Left: 4-Camera Quad Mockup -->
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <strong style="font-size:0.9rem; color:#fff;">Synchronized 4-Camera Telemetry Replay</strong>
+              <span id="evTime" style="font-family:monospace; font-size:0.82rem; color:var(--cyan);">18:14:22.40 • 54 km/h • 3rd Gear</span>
+            </div>
+            <div class="cam-quad">
+              <div class="cam-feed">
+                <div class="cam-label"><span>CAM 1 • FRONT ROAD</span><span class="cam-rec">● SYNCED</span></div>
+                <div class="cam-note" id="camFront">Turn-in started while front nose still diving heavily; slight understeer toward outer white line.</div>
+              </div>
+              <div class="cam-feed">
+                <div class="cam-label"><span>CAM 2 • REAR GLASS</span><span class="cam-rec">● SYNCED</span></div>
+                <div class="cam-note" id="camRear">Following vehicle 28 m behind (safe gap); brake lights pulsed late before apex.</div>
+              </div>
+              <div class="cam-feed">
+                <div class="cam-label"><span>CAM 3 • LEFT SIDE</span><span class="cam-rec">● SYNCED</span></div>
+                <div class="cam-note" id="camLeft">0.9 m clearance from outer rumble strip; body roll peaked abruptly at +4.2°.</div>
+              </div>
+              <div class="cam-feed">
+                <div class="cam-label"><span>CAM 4 • RIGHT SIDE</span><span class="cam-rec">● SYNCED</span></div>
+                <div class="cam-note" id="camRight">Missed inner apex curb by 1.1 m due to early turn-in combined with heavy braking.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Structured Coaching Card -->
+          <div class="coach-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(148,163,184,0.16); padding-bottom:10px;">
+              <div>
+                <div style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em;">AI Trip Debrief</div>
+                <div id="evTitle" style="font-size:1.05rem; font-weight:800; color:#fff;">Late Braking + Abrupt Turn-In</div>
+              </div>
+              <span id="evScore" class="pill pill-rose">-8% Water Spilled</span>
+            </div>
+
+            <div class="coach-row coach-what">
+              <strong>WHAT HAPPENED</strong>
+              <p id="evWhat" style="font-size:0.9rem; color:#e2e8f0;">Sudden combined braking (-0.52G) and right steering jerk spiked the front-left water crest over the rim.</p>
+            </div>
+
+            <div class="coach-row coach-where">
+              <strong>WHERE</strong>
+              <p id="evWhere" style="font-size:0.9rem; color:#e2e8f0;">Highway 9 Exit Ramp (Right-Hand Sweeper, KM 4.2) at 54 km/h on dry asphalt.</p>
+            </div>
+
+            <div class="coach-row coach-how">
+              <strong>HOW TO IMPROVE</strong>
+              <p id="evHow" style="font-size:0.9rem; color:#e2e8f0;">Finish 80% of your braking in a straight line 15 meters earlier, then smoothly bleed off brake pressure as you rotate the wheel (trail braking). Your tires will keep front grip and the water will stay calm.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: PHASED ROADMAP & COST ESTIMATES -->
+    <section id="roadmap" style="border-bottom:none;">
+      <span class="section-tag">07 // Execution Plan &amp; Budget</span>
+      <h2>Phased Roadmap: From Prototype to Full Product</h2>
+      <p class="lead">
+        Build in disciplined stages so you validate the fluid physics and calibration math immediately before investing in custom molds or 4-camera automotive hardware.
+      </p>
+
+      <div class="timeline">
+        <div class="phase-card">
+          <div class="phase-badge">Phase 0 • Weeks 1–2</div>
+          <h3>Software Simulator</h3>
+          <ul>
+            <li>Validate damped cylindrical slosh physics &amp; spill tuning</li>
+            <li>Test 360° auto-calibration algorithm on recorded phone IMU + GPS drives</li>
+            <li>Design mobile Trip Debrief UX</li>
+          </ul>
+          <div class="cost-tag">Est. Cost: $0 (Software Only)</div>
+        </div>
+
+        <div class="phase-card" style="border-color:var(--border-strong);">
+          <div class="phase-badge">Phase 1 • Weeks 3–8</div>
+          <h3>"Tofu Cup v1" Hardware MVP</h3>
+          <ul>
+            <li>3D-printed ASA shell + expandable silicone locking base</li>
+            <li>Flex-PCB 64×20 LED wrap + frosted diffuser + aluminum core</li>
+            <li>ESP32-S3 + ICM-42688-P + MAX-M10S GNSS + USB-C supercap</li>
+            <li>Phone app + phone dashcam sync</li>
+          </ul>
+          <div class="cost-tag">Prototype BOM: ~$65 – $110 / unit</div>
+        </div>
+
+        <div class="phase-card">
+          <div class="phase-badge">Phase 2 • Months 3–4</div>
+          <h3>Car Intelligence &amp; BYO Cams</h3>
+          <ul>
+            <li>BLE OBD-II integration (VIN auto-car model, throttle, brake, steering)</li>
+            <li>Car CoG &amp; cupholder database + lever-arm compensation</li>
+            <li>Tesla / GoPro / Dashcam video auto-sync + AI coaching</li>
+          </ul>
+          <div class="cost-tag">Small-Batch Cup: ~$35 – $48 / unit</div>
+        </div>
+
+        <div class="phase-card">
+          <div class="phase-badge">Phase 3 • Months 5–9</div>
+          <h3>Flagship AMOLED + 4-Cam Kit</h3>
+          <ul>
+            <li>Optional HD Wrap-Around Flexible Strip AMOLED edition</li>
+            <li>Dedicated 4-Channel AHD/GMSL Camera Hub + FSYNC</li>
+            <li>Thermal (-20°C to +85°C), vibration &amp; FCC/CE compliance</li>
+          </ul>
+          <div class="cost-tag">Target Retail Kit: $199 Cup / $399+ Pro</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <p><strong>Project Tofu Cup — Visual Architecture &amp; Interactive Blueprint</strong></p>
+      <p style="margin-top:6px;">Open locally anytime • All diagrams and the live 360° fluid simulator run 100% offline in your browser.</p>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE SIMULATOR & WIDGET SCRIPTS -->
+  <script>
+    // =========================================================================
+    // 1. LIVE 360° DIGITAL WATER CUP PHYSICS & AUTO-CALIBRATION SIMULATOR
+    // =========================================================================
+    const gPad = document.getElementById('gPad');
+    const gCtx = gPad.getContext('2d');
+    const cupCanvas = document.getElementById('cup3d');
+    const cCtx = cupCanvas.getContext('2d');
+    const ledCanvas = document.getElementById('ledStrip');
+    const lCtx = ledCanvas.getContext('2d');
+
+    const state = {
+      targetAx: 0, targetAy: 0,    // Lateral (X: +right/-left), Longitudinal (Y: +accel/-brake) in G
+      ax: 0, ay: 0,
+      prevAx: 0, prevAy: 0,
+      sloshX: 0, sloshY: 0,        // Slosh wave displacement (coupled damped oscillator)
+      velX: 0, velY: 0,
+      rippleAmp: 0,
+      waterLevel: 0.82,            // 0..1 base fill
+      baseFill: 0.82,
+      spills: 0,
+      spillCooldown: 0,
+      spillFlash: 0,
+      spillAngle: 0,
+      droplets: [],
+      cupYawOffsetDeg: 0,          // Physical random rotation of cup inside cupholder
+      calibrating: false,
+      calibStep: 0,
+      maneuverTimer: 0,
+      maneuverFn: null,
+      dragging: false
+    };
+
+    function setMode(mode) {
+      document.getElementById('btn-beginner').classList.toggle('active', mode === 'beginner');
+      document.getElementById('btn-takumi').classList.toggle('active', mode === 'takumi');
+      state.baseFill = mode === 'beginner' ? 0.62 : 0.82;
+      refillCup();
+    }
+
+    function refillCup() {
+      state.waterLevel = state.baseFill;
+      state.spills = 0;
+      state.sloshX = 0; state.sloshY = 0;
+      state.velX = 0; state.velY = 0;
+      state.droplets = [];
+      state.spillFlash = 0;
+    }
+
+    function runManeuver(type) {
+      state.maneuverTimer = 0;
+      if (type === 'smooth') {
+        state.maneuverFn = (t) => {
+          if (t > 3.2) return null;
+          // Smooth braking blending smoothly into a right turn (low jerk!)
+          const brake = -0.58 * Math.sin(Math.min(1, t / 1.8) * Math.PI);
+          const turn = 0.62 * Math.sin(Math.max(0, Math.min(1, (t - 0.8) / 2.2)) * Math.PI);
+          return { ax: turn, ay: brake };
+        };
+      } else if (type === 'brakeJab') {
+        state.maneuverFn = (t) => {
+          if (t > 1.8) return null;
+          const brake = t < 0.45 ? -0.92 : (t < 0.7 ? -0.92 * (1 - (t - 0.45) / 0.25) : 0);
+          return { ax: 0.05, ay: brake };
+        };
+      } else if (type === 'snapTurn') {
+        state.maneuverFn = (t) => {
+          if (t > 2.0) return null;
+          const turn = t < 0.55 ? -0.95 : (t < 1.1 ? -0.95 * (1 - (t - 0.55) / 0.55) : 0);
+          return { ax: turn, ay: -0.15 };
+        };
+      } else if (type === 'chicane') {
+        state.maneuverFn = (t) => {
+          if (t > 3.4) return null;
+          return { ax: 0.82 * Math.sin(t * 3.1), ay: -0.2 * Math.cos(t * 2.0) };
+        };
+      }
+    }
+
+    function triggerRandomDrop() {
+      const randomAngle = Math.floor(Math.random() * 320) + 20;
+      state.cupYawOffsetDeg = randomAngle;
+      state.calibrating = true;
+      const banner = document.getElementById('calibBanner');
+      const text = document.getElementById('calibStatusText');
+      const badge = document.getElementById('calibOffsetBadge');
+      banner.style.background = 'rgba(245, 158, 11, 0.14)';
+      banner.style.borderColor = 'rgba(245, 158, 11, 0.45)';
+      banner.style.color = '#fde68a';
+      badge.textContent = `Physical Twist: +${randomAngle}° (Detecting...)`;
+      text.textContent = '⏳ Step 1/3: Cup dropped at random angle — leveling Pitch/Roll via Gravity...';
+
+      setTimeout(() => {
+        text.textContent = '⏳ Step 2/3: Detecting straight acceleration vector → finding true Forward...';
+        runManeuver('smooth');
+      }, 950);
+
+      setTimeout(() => {
+        text.textContent = '⏳ Step 3/3: Cross-checking turn centripetal force (v · ω) → verifying Left/Right...';
+      }, 2100);
+
+      setTimeout(() => {
+        state.calibrating = false;
+        banner.style.background = 'rgba(52, 211, 153, 0.12)';
+        banner.style.borderColor = 'rgba(52, 211, 153, 0.35)';
+        banner.style.color = '#a7f3d0';
+        text.textContent = `✅ 360° Auto-Calibration LOCKED! Compensated +${randomAngle}° physical twist in display buffer.`;
+        badge.textContent = `Calibrated Yaw Offset: +${randomAngle}°`;
+      }, 3300);
+    }
+
+    // G-Pad mouse/touch handling
+    function updatePadFromEvent(e) {
+      const rect = gPad.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      let dx = (clientX - rect.left - cx) / (cx - 18);
+      let dy = -(clientY - rect.top - cy) / (cy - 18);
+      const mag = Math.hypot(dx, dy);
+      if (mag > 1) { dx /= mag; dy /= mag; }
+      state.maneuverFn = null;
+      state.targetAx = dx * 1.1;
+      state.targetAy = dy * 1.1;
+    }
+
+    gPad.addEventListener('pointerdown', (e) => { state.dragging = true; gPad.setPointerCapture(e.pointerId); updatePadFromEvent(e); });
+    gPad.addEventListener('pointermove', (e) => { if (state.dragging) updatePadFromEvent(e); });
+    gPad.addEventListener('pointerup', () => { state.dragging = false; state.targetAx = 0; state.targetAy = 0; });
+
+    // Physics update (60 FPS)
+    let lastTime = performance.now();
+    function step(now) {
+      const dt = Math.min(0.033, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (state.maneuverFn) {
+        state.maneuverTimer += dt;
+        const out = state.maneuverFn(state.maneuverTimer);
+        if (out) {
+          state.targetAx = out.ax;
+          state.targetAy = out.ay;
+        } else {
+          state.maneuverFn = null;
+          state.targetAx = 0;
+          state.targetAy = 0;
+        }
+      }
+
+      // Smooth sensor input slightly
+      state.prevAx = state.ax;
+      state.prevAy = state.ay;
+      state.ax += (state.targetAx - state.ax) * Math.min(1, dt * 14);
+      state.ay += (state.targetAy - state.ay) * Math.min(1, dt * 14);
+
+      // Jerk calculation (rate of change of G)
+      const jx = (state.ax - state.prevAx) / Math.max(dt, 0.008);
+      const jy = (state.ay - state.prevAy) / Math.max(dt, 0.008);
+      const jerkMag = Math.hypot(jx, jy);
+
+      // Natural frequency ~3.2 Hz (omega ~ 18 rad/s) damped harmonic slosh driven by inertial force (-ax, -ay) + jerk
+      const k = 32.0;   // spring stiffness
+      const c = 3.4;    // damping
+      const forceX = -state.ax * 0.24 - jx * 0.022;
+      const forceY = -state.ay * 0.24 - jy * 0.022;
+
+      const accSX = k * (forceX - state.sloshX) - c * state.velX;
+      const accSY = k * (forceY - state.sloshY) - c * state.velY;
+      state.velX += accSX * dt;
+      state.velY += accSY * dt;
+      state.sloshX += state.velX * dt;
+      state.sloshY += state.velY * dt;
+
+      state.rippleAmp = Math.max(state.rippleAmp * Math.pow(0.25, dt), Math.min(0.055, jerkMag * 0.0045));
+
+      // Check peak water height around rim
+      const sloshMag = Math.hypot(state.sloshX, state.sloshY);
+      const peakHeight = state.waterLevel + sloshMag + state.rippleAmp * 0.6;
+      if (state.spillCooldown > 0) state.spillCooldown -= dt;
+      if (state.spillFlash > 0) state.spillFlash = Math.max(0, state.spillFlash - dt * 2.2);
+
+      if (peakHeight > 0.99 && state.spillCooldown <= 0 && state.waterLevel > 0.22) {
+        state.spills += 1;
+        state.waterLevel = Math.max(0.22, state.waterLevel - 0.035);
+        state.spillCooldown = 0.42;
+        state.spillFlash = 1.0;
+        state.spillAngle = Math.atan2(state.sloshY, state.sloshX);
+        for (let i = 0; i < 6; i++) {
+          state.droplets.push({
+            x: 145 + Math.cos(state.spillAngle) * 76 + (Math.random() - 0.5) * 26,
+            y: 74 + (Math.random() - 0.5) * 8,
+            vy: 45 + Math.random() * 65,
+            alpha: 1
+          });
+        }
+      }
+
+      // Update droplets
+      state.droplets.forEach(d => { d.y += d.vy * dt; d.alpha -= dt * 1.1; });
+      state.droplets = state.droplets.filter(d => d.alpha > 0 && d.y < 290);
+
+      drawGPad();
+      drawCup3D(now / 1000, peakHeight);
+      drawLedStrip(now / 1000, peakHeight);
+      updateMetrics(jerkMag);
+
+      requestAnimationFrame(step);
+    }
+
+    function drawGPad() {
+      const w = gPad.width, h = gPad.height, cx = w / 2, cy = h / 2, r = w / 2 - 18;
+      gCtx.clearRect(0, 0, w, h);
+
+      // Rings
+      [0.33, 0.66, 1].forEach((f, idx) => {
+        gCtx.beginPath();
+        gCtx.arc(cx, cy, r * f, 0, Math.PI * 2);
+        gCtx.strokeStyle = idx === 2 ? 'rgba(34,211,238,0.4)' : 'rgba(148,163,184,0.18)';
+        gCtx.lineWidth = 1;
+        gCtx.stroke();
+      });
+
+      // Crosshairs
+      gCtx.strokeStyle = 'rgba(148,163,184,0.2)';
+      gCtx.beginPath(); gCtx.moveTo(cx, 12); gCtx.lineTo(cx, h - 12); gCtx.moveTo(12, cy); gCtx.lineTo(w - 12, cy); gCtx.stroke();
+
+      // Axis labels
+      gCtx.fillStyle = '#93a4c3';
+      gCtx.font = '700 10px sans-serif';
+      gCtx.textAlign = 'center';
+      gCtx.fillText('ACCEL', cx, 24);
+      gCtx.fillText('BRAKE', cx, h - 14);
+      gCtx.textAlign = 'left'; gCtx.fillText('LEFT', 14, cy - 6);
+      gCtx.textAlign = 'right'; gCtx.fillText('RIGHT', w - 14, cy - 6);
+
+      // Dot
+      const px = cx + (state.ax / 1.1) * r;
+      const py = cy - (state.ay / 1.1) * r;
+      gCtx.beginPath(); gCtx.moveTo(cx, cy); gCtx.lineTo(px, py);
+      gCtx.strokeStyle = 'rgba(34,211,238,0.55)'; gCtx.lineWidth = 2; gCtx.stroke();
+
+      gCtx.beginPath(); gCtx.arc(px, py, 10, 0, Math.PI * 2);
+      gCtx.fillStyle = state.spillFlash > 0.2 ? '#fb7185' : '#22d3ee';
+      gCtx.shadowColor = state.spillFlash > 0.2 ? '#fb7185' : '#22d3ee';
+      gCtx.shadowBlur = 14;
+      gCtx.fill();
+      gCtx.shadowBlur = 0;
+    }
+
+    function waterHeightAtAngle(theta, t) {
+      // theta = 0 is FRONT, +PI/2 is RIGHT, -PI/2 is LEFT, PI is BACK
+      // sloshY > 0 means sloshing forward (braking); sloshX > 0 means sloshing right (left turn)
+      const tilt = state.sloshY * Math.cos(theta) + state.sloshX * Math.sin(theta);
+      const harmonic2 = 0.22 * (state.sloshX * state.sloshX - state.sloshY * state.sloshY) * Math.cos(2 * theta);
+      const ripple = state.rippleAmp * Math.sin(theta * 4 + t * 13) * Math.cos(t * 7);
+      return Math.max(0.05, Math.min(1.04, state.waterLevel + tilt + harmonic2 + ripple));
+    }
+
+    function drawCup3D(t, peakHeight) {
+      const w = cupCanvas.width, h = cupCanvas.height;
+      cCtx.clearRect(0, 0, w, h);
+
+      const cx = w / 2, topY = 66, botY = 264, rxTop = 78, rxBot = 66, ry = 18;
+
+      // Cup body clip
+      cCtx.save();
+      cCtx.beginPath();
+      cCtx.moveTo(cx - rxTop, topY);
+      cCtx.lineTo(cx - rxBot, botY);
+      cCtx.ellipse(cx, botY, rxBot, ry * 0.85, 0, Math.PI, 0, true);
+      cCtx.lineTo(cx + rxTop, topY);
+      cCtx.ellipse(cx, topY, rxTop, ry, 0, 0, Math.PI * 2);
+      cCtx.closePath();
+
+      // Frosted cup dark backing
+      const bodyGrad = cCtx.createLinearGradient(cx - rxTop, 0, cx + rxTop, 0);
+      bodyGrad.addColorStop(0, '#10192b');
+      bodyGrad.addColorStop(0.5, '#192640');
+      bodyGrad.addColorStop(1, '#0d1424');
+      cCtx.fillStyle = bodyGrad;
+      cCtx.fill();
+      cCtx.clip();
+
+      // Draw liquid surface across visible front half (-PI/2 left to +PI/2 right)
+      const isDanger = peakHeight > 0.90;
+      const isSpill = state.spillFlash > 0.15;
+      const waterGrad = cCtx.createLinearGradient(0, topY, 0, botY);
+      if (isSpill) {
+        waterGrad.addColorStop(0, 'rgba(251, 113, 133, 0.95)');
+        waterGrad.addColorStop(0.28, 'rgba(245, 158, 11, 0.85)');
+        waterGrad.addColorStop(1, 'rgba(14, 165, 233, 0.85)');
+      } else if (isDanger) {
+        waterGrad.addColorStop(0, 'rgba(245, 158, 11, 0.92)');
+        waterGrad.addColorStop(0.32, 'rgba(34, 211, 238, 0.85)');
+        waterGrad.addColorStop(1, 'rgba(37, 99, 235, 0.85)');
+      } else {
+        waterGrad.addColorStop(0, 'rgba(103, 232, 249, 0.95)');
+        waterGrad.addColorStop(0.35, 'rgba(14, 165, 233, 0.82)');
+        waterGrad.addColorStop(1, 'rgba(29, 78, 216, 0.88)');
+      }
+
+      // Back wave (darker translucent)
+      cCtx.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const u = i / 40;
+        const theta = Math.PI - (u - 0.5) * Math.PI; // back half
+        const lvl = waterHeightAtAngle(theta, t);
+        const y = botY - lvl * (botY - topY);
+        const halfW = rxBot + lvl * (rxTop - rxBot);
+        const x = cx + (u - 0.5) * 2 * halfW;
+        if (i === 0) cCtx.moveTo(x, y); else cCtx.lineTo(x, y);
+      }
+      cCtx.lineTo(cx + rxTop, botY + 30);
+      cCtx.lineTo(cx - rxTop, botY + 30);
+      cCtx.closePath();
+      cCtx.fillStyle = 'rgba(14, 116, 144, 0.45)';
+      cCtx.fill();
+
+      // Front wave (bright luminous)
+      cCtx.beginPath();
+      for (let i = 0; i <= 50; i++) {
+        const u = i / 50;
+        const theta = (u - 0.5) * Math.PI; // -PI/2 (Left) to +PI/2 (Right)
+        const lvl = waterHeightAtAngle(theta, t);
+        const y = botY - lvl * (botY - topY);
+        const halfW = rxBot + lvl * (rxTop - rxBot);
+        const x = cx + (u - 0.5) * 2 * halfW;
+        if (i === 0) cCtx.moveTo(x, y); else cCtx.lineTo(x, y);
+      }
+      cCtx.lineTo(cx + rxTop, botY + 30);
+      cCtx.lineTo(cx - rxTop, botY + 30);
+      cCtx.closePath();
+      cCtx.fillStyle = waterGrad;
+      cCtx.fill();
+
+      // Bright crest line
+      cCtx.beginPath();
+      for (let i = 0; i <= 50; i++) {
+        const u = i / 50;
+        const theta = (u - 0.5) * Math.PI;
+        const lvl = waterHeightAtAngle(theta, t);
+        const y = botY - lvl * (botY - topY);
+        const halfW = rxBot + lvl * (rxTop - rxBot);
+        const x = cx + (u - 0.5) * 2 * halfW;
+        if (i === 0) cCtx.moveTo(x, y); else cCtx.lineTo(x, y);
+      }
+      cCtx.strokeStyle = isSpill ? '#fecdd3' : (isDanger ? '#fef08a' : '#cffafe');
+      cCtx.lineWidth = 3;
+      cCtx.stroke();
+
+      // Frosted specular reflection
+      const sheen = cCtx.createLinearGradient(cx - rxTop, 0, cx + rxTop, 0);
+      sheen.addColorStop(0.08, 'rgba(255,255,255,0.16)');
+      sheen.addColorStop(0.22, 'rgba(255,255,255,0.03)');
+      sheen.addColorStop(0.85, 'rgba(255,255,255,0)');
+      sheen.addColorStop(0.95, 'rgba(255,255,255,0.12)');
+      cCtx.fillStyle = sheen;
+      cCtx.fillRect(cx - rxTop, topY, rxTop * 2, botY - topY + 20);
+      cCtx.restore();
+
+      // Cup rim & locking base
+      cCtx.beginPath();
+      cCtx.ellipse(cx, topY, rxTop, ry, 0, 0, Math.PI * 2);
+      cCtx.strokeStyle = state.calibrating ? '#f59e0b' : 'rgba(148,163,184,0.65)';
+      cCtx.lineWidth = 3;
+      cCtx.stroke();
+
+      // Rubber locking base
+      cCtx.fillStyle = '#1e293b';
+      cCtx.strokeStyle = '#334155';
+      cCtx.lineWidth = 1.5;
+      cCtx.beginPath();
+      cCtx.roundRect(cx - rxBot, botY - 4, rxBot * 2, 34, [4, 4, 14, 14]);
+      cCtx.fill();
+      cCtx.stroke();
+
+      // Grip fins
+      for (let i = -2; i <= 2; i++) {
+        cCtx.fillStyle = '#0f172a';
+        cCtx.fillRect(cx + i * 24 - 4, botY + 2, 8, 22);
+      }
+
+      // Spill droplets
+      state.droplets.forEach(d => {
+        cCtx.beginPath();
+        cCtx.arc(d.x, d.y, 3.5, 0, Math.PI * 2);
+        cCtx.fillStyle = `rgba(251, 113, 133, ${d.alpha})`;
+        cCtx.fill();
+      });
+
+      // Direction indicators
+      cCtx.fillStyle = '#34d399';
+      cCtx.font = '700 11px sans-serif';
+      cCtx.textAlign = 'center';
+      cCtx.fillText('▲ CAR FRONT (0°)', cx, 32);
+      cCtx.fillStyle = '#60a5fa';
+      cCtx.fillText('LEFT', 32, 165);
+      cCtx.fillText('RIGHT', w - 32, 165);
+    }
+
+    function drawLedStrip(t, peakHeight) {
+      const w = ledCanvas.width, h = ledCanvas.height;
+      const cols = 64, rows = 20;
+      const cellW = w / cols, cellH = h / rows;
+
+      lCtx.fillStyle = '#050811';
+      lCtx.fillRect(0, 0, w, h);
+
+      const isSpill = state.spillFlash > 0.15;
+
+      for (let col = 0; col < cols; col++) {
+        // Map column 0..63 to angle -PI..+PI (center col 32 = Front 0°)
+        const theta = ((col / cols) - 0.5) * Math.PI * 2;
+        const lvl = waterHeightAtAngle(theta, t);
+        const litRow = Math.round(lvl * rows);
+
+        for (let row = 0; row < rows; row++) {
+          const yFromBottom = rows - 1 - row;
+          const x = col * cellW + cellW * 0.5;
+          const y = row * cellH + cellH * 0.5;
+
+          let color = 'rgba(30, 41, 59, 0.35)';
+          if (yFromBottom < litRow) {
+            const distFromCrest = litRow - 1 - yFromBottom;
+            if (state.calibrating && Math.abs(((col + Math.floor(t * 40)) % cols) - 32) < 3) {
+              color = '#f59e0b';
+            } else if (distFromCrest === 0) {
+              color = lvl > 0.94 || isSpill ? '#fb7185' : (lvl > 0.87 ? '#f59e0b' : '#cffafe');
+            } else if (distFromCrest <= 2) {
+              color = lvl > 0.94 ? '#f97316' : '#22d3ee';
+            } else {
+              color = '#0284c7';
+            }
+          }
+
+          lCtx.beginPath();
+          lCtx.arc(x, y, Math.min(cellW, cellH) * 0.34, 0, Math.PI * 2);
+          lCtx.fillStyle = color;
+          lCtx.fill();
+        }
+      }
+
+      // Spill rim danger line
+      lCtx.strokeStyle = 'rgba(251, 113, 133, 0.45)';
+      lCtx.setLineDash([4, 4]);
+      lCtx.beginPath();
+      lCtx.moveTo(0, cellH * 1.4);
+      lCtx.lineTo(w, cellH * 1.4);
+      lCtx.stroke();
+      lCtx.setLineDash([]);
+    }
+
+    function updateMetrics(jerkMag) {
+      const pct = Math.round((state.waterLevel / state.baseFill) * 100);
+      const mW = document.getElementById('mWater');
+      mW.textContent = `${pct}%`;
+      mW.style.color = pct > 85 ? 'var(--cyan)' : (pct > 60 ? 'var(--amber)' : 'var(--rose)');
+
+      const mS = document.getElementById('mSpills');
+      mS.textContent = state.spills;
+      mS.style.color = state.spills === 0 ? 'var(--emerald)' : 'var(--rose)';
+
+      document.getElementById('mLat').textContent = `${state.ax >= 0 ? '+' : ''}${state.ax.toFixed(2)} G`;
+      document.getElementById('mLon').textContent = `${state.ay >= 0 ? '+' : ''}${state.ay.toFixed(2)} G`;
+
+      const mJ = document.getElementById('mJerk');
+      if (jerkMag > 5.0) { mJ.textContent = 'SPIKE!'; mJ.style.color = 'var(--rose)'; }
+      else if (jerkMag > 2.2) { mJ.textContent = 'Medium'; mJ.style.color = 'var(--amber)'; }
+      else { mJ.textContent = 'Smooth'; mJ.style.color = 'var(--emerald)'; }
+    }
+
+    requestAnimationFrame(step);
+
+    // =========================================================================
+    // 2. CAR MODEL & CUPHOLDER GEOMETRY PROFILE SELECTOR
+    // =========================================================================
+    const cars = {
+      coupe: { cog: '0.46m / 2.57m', lat: '0.85 G (Low Roll)', jerk: 'Tuned for Crisp Turn-In', xShift: 0 },
+      sedan: { cog: '0.53m / 2.75m', lat: '0.72 G (Balanced)', jerk: 'Comfort + Commute Smoothness', xShift: 0.08 },
+      suv:   { cog: '0.67m / 2.69m', lat: '0.58 G (Early Roll Alert)', jerk: 'Strict Body-Roll Protection', xShift: 0.12 }
+    };
+    const positions = {
+      center: { x: 0.25, y: 0.00, z: 0.12 },
+      dash:   { x: 0.92, y: -0.58, z: 0.38 },
+      door:   { x: 0.35, y: -0.74, z: -0.05 },
+      rear:   { x: -0.68, y: 0.00, z: 0.14 }
+    };
+    let curCar = 'coupe', curPos = 'center';
+
+    function renderCarConfig() {
+      const c = cars[curCar], p = positions[curPos];
+      const rx = (p.x + c.xShift).toFixed(2);
+      const ry = p.y.toFixed(2);
+      const rz = p.z.toFixed(2);
+      document.getElementById('cfgVec').textContent = `${rx >= 0 ? '+' : ''}${rx}m, ${ry >= 0 ? '+' : ''}${ry}m, ${rz >= 0 ? '+' : ''}${rz}m`;
+      document.getElementById('cfgSpecs').textContent = c.cog;
+      document.getElementById('cfgLatLim').textContent = c.lat;
+      document.getElementById('cfgJerkLim').textContent = c.jerk;
+    }
+
+    function selectCar(id) {
+      curCar = id;
+      ['coupe', 'sedan', 'suv'].forEach(k => document.getElementById('car-' + k).classList.toggle('active', k === id));
+      renderCarConfig();
+    }
+
+    function selectPos(id) {
+      curPos = id;
+      ['center', 'dash', 'door', 'rear'].forEach(k => document.getElementById('pos-' + k).classList.toggle('active', k === id));
+      renderCarConfig();
+    }
+
+    // =========================================================================
+    // 3. INTERACTIVE "WHAT / WHERE / HOW" TRIP REVIEW EVENTS
+    // =========================================================================
+    const tripEvents = [
+      {
+        time: '18:14:22.40 • 54 km/h • 3rd Gear',
+        title: 'Late Braking + Abrupt Turn-In',
+        score: '-8% Water Spilled',
+        scoreClass: 'pill pill-rose',
+        front: 'Turn-in started while front nose still diving heavily; slight understeer toward outer white line.',
+        rear: 'Following vehicle 28 m behind (safe gap); brake lights pulsed late before apex.',
+        left: '0.9 m clearance from outer rumble strip; body roll peaked abruptly at +4.2°.',
+        right: 'Missed inner apex curb by 1.1 m due to early turn-in combined with heavy braking.',
+        what: 'Sudden combined braking (-0.52G) and right steering jerk spiked the front-left water crest over the rim.',
+        where: 'Highway 9 Exit Ramp (Right-Hand Sweeper, KM 4.2) at 54 km/h on dry asphalt.',
+        how: 'Finish 80% of your braking in a straight line 15 meters earlier, then smoothly bleed off brake pressure as you rotate the wheel (trail braking). Your tires will keep front grip and the water will stay calm.'
+      },
+      {
+        time: '18:19:05.12 • 96 km/h • 5th Gear',
+        title: 'Tight Blind-Spot Lane Change',
+        score: 'Safety Caution (No Spill)',
+        scoreClass: 'pill pill-amber',
+        front: 'Vehicle ahead slowed to 82 km/h; following gap briefly dropped to 1.1 seconds before lane change.',
+        rear: 'Fast-approaching SUV in left lane closing at +18 km/h relative speed.',
+        left: 'Side camera detected adjacent vehicle entering rear-left blind zone (3.8 m clearance).',
+        right: 'Right lane clear; clean lane centering prior to maneuver.',
+        what: 'Quick left lane change triggered moderate lateral jerk (0.31G) with a tight 3.8 m rear-left safety margin.',
+        where: 'Expressway Northbound KM 8.7 during moderate dusk traffic at 96 km/h.',
+        how: 'Maintain at least a 2.5-second following gap so you can plan overtakes earlier with gentler steering transitions and wider side-camera clearance.'
+      },
+      {
+        time: '18:24:48.80 • 48 km/h • 2nd Gear',
+        title: 'Textbook Trail-Brake Hairpin (PB!)',
+        score: '98/100 Smoothness • 0 Spills',
+        scoreClass: 'pill pill-emerald',
+        front: 'Clean outside-inside-outside line; crisp vision through exit with zero steering corrections.',
+        rear: 'Steady brake release transitioning smoothly into balanced throttle exit.',
+        left: 'Left tires kissed inner apex line cleanly with 0.35 m safety margin.',
+        right: 'Progressive weight transfer kept chassis flat and predictable at 0.71G lateral.',
+        what: 'Sustained 0.71G cornering force with ultra-low jerk—water rose smoothly to 91% of the rim and held rock-steady without spilling.',
+        where: 'Mountain Switchback Hairpin #4 (KM 12.1) at 48 km/h.',
+        how: 'Save this corner as your Ghost Reference! Repeat this exact progressive brake release and steady throttle roll-on at KM 4.2 to cut your trip spills to zero.'
+      }
+    ];
+
+    function selectEvent(idx) {
+      const ev = tripEvents[idx];
+      [0, 1, 2].forEach(i => document.getElementById('tab-' + i).classList.toggle('active', i === idx));
+      document.getElementById('evTime').textContent = ev.time;
+      document.getElementById('evTitle').textContent = ev.title;
+      const sc = document.getElementById('evScore');
+      sc.textContent = ev.score;
+      sc.className = ev.scoreClass;
+      document.getElementById('camFront').textContent = ev.front;
+      document.getElementById('camRear').textContent = ev.rear;
+      document.getElementById('camLeft').textContent = ev.left;
+      document.getElementById('camRight').textContent = ev.right;
+      document.getElementById('evWhat').textContent = ev.what;
+      document.getElementById('evWhere').textContent = ev.where;
+      document.getElementById('evHow').textContent = ev.how;
+    }
+
+    // =========================================================================
+    // 4. HARDWARE BOM SUBSYSTEM FILTER
+    // =========================================================================
+    function filterBom(cat) {
+      ['all', 'core', 'display', 'power', 'mech', 'ext'].forEach(k => {
+        document.getElementById('bom-' + k).classList.toggle('active', k === cat);
+      });
+      document.querySelectorAll('#bomTable tbody tr').forEach(tr => {
+        tr.style.display = (cat === 'all' || tr.dataset.cat === cat) ? '' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

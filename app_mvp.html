@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#050912" />
+  <title>HydroG Cup — App-Only MVP Prototype</title>
+  <style>
+    :root {
+      --bg: #050912;
+      --surface: #0d1526;
+      --surface-2: #131e36;
+      --border: rgba(56, 189, 248, 0.22);
+      --text: #eef5ff;
+      --muted: #8ea1c2;
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --emerald: #34d399;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background:
+        radial-gradient(600px 400px at 50% 0%, rgba(34, 211, 238, 0.12), transparent 65%),
+        #03060d;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Desktop wrapper looks like a sleek automotive phone unit; full-bleed on actual phones */
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      background: var(--bg);
+      border-left: 1px solid rgba(56, 189, 248, 0.14);
+      border-right: 1px solid rgba(56, 189, 248, 0.14);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .topbar {
+      padding: 14px 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(5, 9, 18, 0.92);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 850;
+      font-size: 0.95rem;
+      letter-spacing: 0.03em;
+    }
+
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--cyan); box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .back-link {
+      font-size: 0.76rem;
+      color: var(--cyan);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      background: rgba(34, 211, 238, 0.08);
+      font-weight: 700;
+    }
+
+    .content {
+      flex: 1;
+      padding: 14px 16px 86px;
+      overflow-y: auto;
+    }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    /* Status Pill Row */
+    .status-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.76rem;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .badge.sim { color: var(--amber); }
+
+    /* Cup Canvas Stage */
+    .cup-stage {
+      background: radial-gradient(circle at 50% 45%, #111c33 0%, #060b16 78%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 12px 10px 14px;
+      text-align: center;
+      position: relative;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 6px 4px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .mini-toggle {
+      background: rgba(30, 41, 59, 0.9);
+      color: #dbeafe;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-toggle.on {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    #cupCanvas {
+      width: 100%;
+      max-width: 310px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .pothole-toast {
+      position: absolute;
+      top: 46px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(52, 211, 153, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #a7f3d0;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Metrics Grid */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .hud-box {
+      background: var(--surface);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 12px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+
+    .hud-lbl { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .hud-val { font-size: 1.05rem; font-weight: 850; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+    /* Big Controls */
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+
+    .btn {
+      padding: 12px 12px;
+      border-radius: 13px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.12s, filter 0.15s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-start {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #03111c;
+    }
+
+    .btn-stop {
+      background: linear-gradient(135deg, #f43f5e, #f59e0b);
+      color: #fff;
+    }
+
+    .btn-sec {
+      background: var(--surface-2);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      font-size: 0.78rem;
+      padding: 10px 8px;
+    }
+
+    .btn-sec:hover { border-color: var(--cyan); color: #fff; }
+    .btn-sec.active { background: rgba(34, 211, 238, 0.18); border-color: var(--cyan); color: #fff; }
+
+    /* Demo Touch Pad */
+    .demo-drawer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    .demo-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #touchPad {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.14), #050912);
+      border: 1.5px solid rgba(34, 211, 238, 0.4);
+      flex-shrink: 0;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Cards in Review & Setup */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .card h3 { font-size: 0.96rem; margin-bottom: 8px; color: #fff; }
+    .card p { font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
+
+    .pin-card {
+      background: var(--surface-2);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-left: 4px solid var(--rose);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      font-size: 0.82rem;
+    }
+
+    .pin-card.good { border-left-color: var(--emerald); }
+
+    .upsell-card {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(34, 211, 238, 0.08));
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      border-radius: 16px;
+      padding: 15px;
+      margin-top: 12px;
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 0.86rem;
+    }
+    .setting-row:last-child { border-bottom: none; }
+
+    select {
+      background: var(--surface-2);
+      color: #fff;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 460px;
+      background: rgba(7, 12, 24, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 6px 12px;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active { color: var(--cyan); }
+    .nav-icon { font-size: 1.2rem; }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <div class="topbar">
+      <div class="brand"><span class="dot"></span>HYDRO-G // APP-ONLY MVP</div>
+      <a href="strategy_schools.html" class="back-link">← Strategy</a>
+    </div>
+
+    <div class="content">
+
+      <!-- ================================================================= -->
+      <!-- TAB 1: LIVE DRIVE COCKPIT -->
+      <!-- ================================================================= -->
+      <div id="tab-drive" class="tab-view active">
+        <div class="status-strip">
+          <span class="badge sim" id="sensorBadge">● Demo / Touch Mode</span>
+          <span style="color:var(--muted);" id="speedBadge">0 km/h • Rest Level OK</span>
+        </div>
+
+        <div class="cup-stage">
+          <div class="stage-top">
+            <span id="viewTitle">360° Side + Rim View</span>
+            <div style="display:flex; gap:6px;">
+              <button class="mini-toggle on" id="btnView" onclick="toggleCupView()">Top Rim View</button>
+              <button class="mini-toggle on" id="btnSound" onclick="toggleSound()">🔊 Splash</button>
+            </div>
+          </div>
+
+          <div class="pothole-toast" id="potholeToast">🛡️ Pothole Filtered — No Unfair Spill!</div>
+          <canvas id="cupCanvas" width="320" height="295"></canvas>
+        </div>
+
+        <div class="hud-grid">
+          <div class="hud-box">
+            <div class="hud-lbl">Water</div>
+            <div class="hud-val" id="hWater" style="color:var(--cyan);">100%</div>
+          </div>
+          <div class="hud-box">
+            <div class="hud-lbl">Spills</div>
+            <div class="hud-val" id="hSpills" style="color:var(--emerald);">0</div>
+          </div>
+          <div class="hud-box">
+            <div class="hud-lbl">Total G</div>
+            <div class="hud-val" id="hG">0.00</div>
+          </div>
+          <div class="hud-box">
+            <div class="hud-lbl">Smooth</div>
+            <div class="hud-val" id="hSmooth" style="color:var(--emerald);">100</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-start" id="btnTrip" onclick="toggleTrip()">▶ Start Trip Recording</button>
+          <button class="btn btn-sec" id="btnRealSensors" onclick="enableRealSensors()">📡 Use Real Phone IMU</button>
+        </div>
+
+        <div class="btn-row" style="grid-template-columns: repeat(3, 1fr);">
+          <button class="btn btn-sec" onclick="calibrateRest()">🧭 Zero Tilt</button>
+          <button class="btn btn-sec" onclick="triggerPotholeTest()">🕳️ Test Pothole</button>
+          <button class="btn btn-sec" onclick="resetCup()">💧 Refill Cup</button>
+        </div>
+
+        <!-- Desktop / Bench Simulator Controls -->
+        <div class="demo-drawer">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:0.76rem; font-weight:800; color:var(--cyan); text-transform:uppercase;">Test Drive Simulator (Desktop / Bench)</span>
+            <button class="mini-toggle" id="btnAutoDrive" onclick="runAutoTestDrive()">🚗 Run 18s Road Test</button>
+          </div>
+          <div class="demo-row">
+            <canvas id="touchPad" width="112" height="112"></canvas>
+            <div style="font-size:0.78rem; color:var(--muted); display:flex; flex-direction:column; gap:6px;">
+              <div>Drag the joystick to test smooth vs. jerky inputs, or tap <strong>Run 18s Road Test</strong> to record a full simulated trip (including a filtered pothole + a late-brake spill) and inspect your instant debrief!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB 2: INSTANT END-OF-TRIP REVIEW (ONE-TIME APP CORE) -->
+      <!-- ================================================================= -->
+      <div id="tab-review" class="tab-view">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <div style="font-size:0.7rem; color:var(--cyan); font-weight:800; text-transform:uppercase;">One-Time App • Latest Drive Debrief</div>
+              <h3 style="margin:2px 0 0;" id="revHeader">No Completed Trip Yet</h3>
+            </div>
+            <div style="font-size:1.7rem; font-weight:900; color:var(--emerald);" id="revScore">—</div>
+          </div>
+          <div class="hud-grid" style="margin-bottom:0;">
+            <div class="hud-box">
+              <div class="hud-lbl">Water Left</div>
+              <div class="hud-val" id="rWater" style="color:var(--cyan);">—</div>
+            </div>
+            <div class="hud-box">
+              <div class="hud-lbl">Spills</div>
+              <div class="hud-val" id="rSpills">—</div>
+            </div>
+            <div class="hud-box">
+              <div class="hud-lbl">Potholes Ignored</div>
+              <div class="hud-val" id="rPotholes" style="color:var(--emerald);">0</div>
+            </div>
+            <div class="hud-box">
+              <div class="hud-lbl">Peak G</div>
+              <div class="hud-val" id="rPeakG">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="text-align:center;">
+          <h3>G-G Friction Circle (Recorded Drive Trace)</h3>
+          <canvas id="ggCanvas" width="240" height="240" style="margin:6px auto 0; display:block;"></canvas>
+          <p style="margin-top:6px; font-size:0.76rem;">Smooth curves form clean arcs • Abrupt red dots mark high-jerk water spills</p>
+        </div>
+
+        <div class="card">
+          <h3>What, Where &amp; How to Improve</h3>
+          <div id="pinList">
+            <p>Start a trip on the <strong>Drive</strong> tab (or tap <strong>Run 18s Road Test</strong>) and finish it to generate your live coaching cards here.</p>
+          </div>
+        </div>
+
+        <div class="upsell-card">
+          <div style="font-size:0.72rem; font-weight:800; color:var(--amber); text-transform:uppercase; letter-spacing:0.08em;">No Forced Subscription • Optional History Pass</div>
+          <h3 style="margin:4px 0;">Want to Keep Long-Term Records?</h3>
+          <p style="color:#fde68a; margin-bottom:10px;">
+            Your <strong>$7.99 one-time app</strong> always gives you the full live cup + latest trip debrief locally (plus free JSON export below). Only upgrade to <strong>History+ ($3.99/mo)</strong> if you want unlimited cloud trip logs, weekly trends, and Tesla/GoPro 4-cam AI sync.
+          </p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sec" onclick="exportTripJson()">⬇ Export Latest Trip (JSON)</button>
+            <button class="btn btn-sec" onclick="alert('Optional History+ Pass ($3.99/mo or $29/yr) unlocks unlimited cloud records, route ghosts & 4-camera AI sync.')">☁️ Preview History+ Pass</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB 3: SETUP & REAL CAR INSTRUCTIONS -->
+      <!-- ================================================================= -->
+      <div id="tab-setup" class="tab-view">
+        <div class="card">
+          <h3>Vehicle &amp; Mount Calibration</h3>
+          <div class="setting-row">
+            <span>Car Type (CoG &amp; Roll Limit)</span>
+            <select id="selCar" onchange="applySettings()">
+              <option value="coupe">Sports Coupe (Low Roll)</option>
+              <option value="sedan" selected>Sedan / EV (Balanced)</option>
+              <option value="suv">SUV / Crossover (High CoG)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span>Mount Vibration Filter</span>
+            <select id="selMount" onchange="applySettings()">
+              <option value="phone" selected>Vent / Dash Phone Mount (Strong)</option>
+              <option value="cup">360° Smart Cup Hardware (Crisp)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span>Cup Fill Difficulty</span>
+            <select id="selDiff" onchange="applySettings()">
+              <option value="0.64">Beginner (64% Full)</option>
+              <option value="0.82" selected>Takumi Mode (82% Full)</option>
+              <option value="0.88">Master (88% Full)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span>Pothole Z-Spike Gate</span>
+            <label style="display:flex; align-items:center; gap:6px; font-weight:700; color:var(--emerald);">
+              <input type="checkbox" id="chkPothole" checked /> Enabled
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>How to Test Real Sensors in Your Car Today</h3>
+          <p style="margin-bottom:8px;">
+            iOS Safari and Android Chrome require <strong>HTTPS</strong> to unlock live accelerometer, gyroscope, and GPS sensors:
+          </p>
+          <p style="color:#dbeafe;">
+            1. Drop this single file (<code>app_mvp.html</code>) onto <strong>GitHub Pages</strong>, <strong>Netlify Drop</strong>, or <strong>Cloudflare Pages</strong> (free instant HTTPS in 30 seconds).<br />
+            2. Open the HTTPS link on your phone, mount your phone firmly on a dash/vent mount, tap <strong>Use Real Phone IMU</strong> → <strong>Zero Tilt</strong> → <strong>Start Trip</strong>!<br />
+            3. Keep volume on to hear the peripheral water-splash audio cue without looking at your screen.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom App Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="nav-drive" onclick="switchTab('drive')">
+        <span class="nav-icon">💧</span><span>Drive</span>
+      </button>
+      <button class="nav-btn" id="nav-review" onclick="switchTab('review')">
+        <span class="nav-icon">📊</span><span>Trip Review</span>
+      </button>
+      <button class="nav-btn" id="nav-setup" onclick="switchTab('setup')">
+        <span class="nav-icon">⚙️</span><span>Setup</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & PHYSICS ENGINE
+    // =========================================================================
+    const cupCanvas = document.getElementById('cupCanvas');
+    const ctx = cupCanvas.getContext('2d');
+    const padCanvas = document.getElementById('touchPad');
+    const pCtx = padCanvas.getContext('2d');
+    const ggCanvas = document.getElementById('ggCanvas');
+    const gCtx = ggCanvas.getContext('2d');
+
+    const app = {
+      topView: false,
+      soundOn: true,
+      audioCtx: null,
+      realSensors: false,
+      recording: false,
+      autoDrive: false,
+      autoT: 0,
+      autoPotholeFired: false,
+      // Calibration & settings
+      restAx: 0, restAy: 0, restAz: 9.81,
+      baseFill: 0.82,
+      filterAlpha: 0.18, // stronger smoothing for phone dash mounts
+      sensScale: 1.0,
+      // Motion state
+      rawLatG: 0, rawLonG: 0,
+      latG: 0, lonG: 0,
+      prevLatG: 0, prevLonG: 0,
+      speedKmh: 0,
+      sloshX: 0, sloshY: 0, velX: 0, velY: 0,
+      ripple: 0,
+      water: 0.82,
+      spills: 0,
+      potholesIgnored: 0,
+      spillCooldown: 0,
+      spillFlash: 0,
+      smoothSum: 0,
+      smoothSamples: 0,
+      dragging: false,
+      // Current trip buffer
+      tripStart: 0,
+      tripPoints: [],
+      tripPins: [],
+      peakG: 0,
+      lastGps: { lat: null, lon: null }
+    };
+
+    function switchTab(id) {
+      ['drive', 'review', 'setup'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === id);
+        document.getElementById('nav-' + t).classList.toggle('active', t === id);
+      });
+      if (id === 'review') renderReview();
+    }
+
+    function applySettings() {
+      const car = document.getElementById('selCar').value;
+      const mount = document.getElementById('selMount').value;
+      app.baseFill = parseFloat(document.getElementById('selDiff').value);
+      app.filterAlpha = mount === 'phone' ? 0.16 : 0.34;
+      app.sensScale = car === 'suv' ? 1.18 : (car === 'coupe' ? 0.92 : 1.0);
+      resetCup();
+    }
+
+    function toggleCupView() {
+      app.topView = !app.topView;
+      document.getElementById('btnView').textContent = app.topView ? 'Side 360° View' : 'Top Rim View';
+      document.getElementById('viewTitle').textContent = app.topView ? 'Top-Down Swirling Rim Meniscus' : '360° Side + Rim View';
+    }
+
+    function toggleSound() {
+      app.soundOn = !app.soundOn;
+      const b = document.getElementById('btnSound');
+      b.classList.toggle('on', app.soundOn);
+      b.textContent = app.soundOn ? '🔊 Splash' : '🔇 Muted';
+    }
+
+    // Synthesize a subtle realistic water splash sound offline via Web Audio API
+    function playSplashSound() {
+      if (!app.soundOn) return;
+      try {
+        if (!app.audioCtx) app.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (app.audioCtx.state === 'suspended') app.audioCtx.resume();
+        const dur = 0.28;
+        const buf = app.audioCtx.createBuffer(1, app.audioCtx.sampleRate * dur, app.audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          const env = Math.pow(1 - i / data.length, 2.2);
+          data[i] = (Math.random() * 2 - 1) * env * 0.45;
+        }
+        const src = app.audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filter = app.audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(950, app.audioCtx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(320, app.audioCtx.currentTime + dur);
+        filter.Q.value = 1.6;
+        src.connect(filter).connect(app.audioCtx.destination);
+        src.start();
+      } catch (e) {}
+    }
+
+    function resetCup() {
+      app.water = app.baseFill;
+      app.spills = 0;
+      app.potholesIgnored = 0;
+      app.sloshX = 0; app.sloshY = 0;
+      app.velX = 0; app.velY = 0;
+      app.ripple = 0;
+      app.smoothSum = 0; app.smoothSamples = 0;
+    }
+
+    function calibrateRest() {
+      app.restAx = app.rawLatG * 9.81;
+      app.restAy = app.rawLonG * 9.81;
+      document.getElementById('speedBadge').textContent = `${Math.round(app.speedKmh)} km/h • Rest Leveled ✓`;
+    }
+
+    function triggerPotholeTest() {
+      const enabled = document.getElementById('chkPothole').checked;
+      app.ripple = 0.065;
+      if (enabled) {
+        app.potholesIgnored++;
+        const toast = document.getElementById('potholeToast');
+        toast.style.opacity = '1';
+        setTimeout(() => { toast.style.opacity = '0'; }, 1900);
+      } else {
+        // Without pothole gate, vertical jolt unfairly kicks slosh!
+        app.velY += 1.8;
+      }
+    }
+
+    // =========================================================================
+    // REAL PHONE SENSORS (iOS + Android DeviceMotion & GPS)
+    // =========================================================================
+    async function enableRealSensors() {
+      try {
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          const res = await DeviceMotionEvent.requestPermission();
+          if (res !== 'granted') { alert('Motion sensor permission denied.'); return; }
+        }
+        if (typeof DeviceMotionEvent === 'undefined') {
+          alert('No motion sensor detected on this device. Use the Demo Joystick or Run 18s Road Test!');
+          return;
+        }
+        window.addEventListener('devicemotion', onDeviceMotion);
+        if (navigator.geolocation) {
+          navigator.geolocation.watchPosition(pos => {
+            app.speedKmh = pos.coords.speed ? pos.coords.speed * 3.6 : 0;
+            app.lastGps = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+            document.getElementById('speedBadge').textContent = `${Math.round(app.speedKmh)} km/h • GPS Active`;
+          }, () => {}, { enableHighAccuracy: true });
+        }
+        app.realSensors = true;
+        app.autoDrive = false;
+        const badge = document.getElementById('sensorBadge');
+        badge.textContent = '● Live Phone IMU Active';
+        badge.classList.remove('sim');
+        document.getElementById('btnRealSensors').classList.add('active');
+      } catch (err) {
+        alert('Real phone sensors require HTTPS on mobile Safari/Chrome. On desktop, use the Test Drive Simulator below.');
+      }
+    }
+
+    function onDeviceMotion(e) {
+      const a = e.acceleration || e.accelerationIncludingGravity;
+      if (!a) return;
+      const ax = (a.x || 0) - (e.acceleration ? 0 : app.restAx);
+      const ay = (a.y || 0) - (e.acceleration ? 0 : app.restAy);
+      const az = Math.abs((a.z || 0) - (e.acceleration ? 0 : 9.81));
+
+      // Pothole Z-spike gate (> 1.4G sudden vertical impulse)
+      if (document.getElementById('chkPothole').checked && az > 13.5) {
+        app.ripple = Math.max(app.ripple, 0.055);
+        app.potholesIgnored++;
+        return;
+      }
+      app.rawLatG = (ax / 9.80665) * app.sensScale;
+      app.rawLonG = (ay / 9.80665) * app.sensScale;
+    }
+
+    // =========================================================================
+    // TRIP RECORDING & AUTOMATED 18-SECOND ROAD TEST
+    // =========================================================================
+    function toggleTrip() {
+      const btn = document.getElementById('btnTrip');
+      if (!app.recording) {
+        resetCup();
+        app.recording = true;
+        app.tripStart = Date.now();
+        app.tripPoints = [];
+        app.tripPins = [];
+        app.peakG = 0;
+        btn.textContent = '⏹ Finish & Review Trip';
+        btn.className = 'btn btn-stop';
+      } else {
+        finishTrip();
+      }
+    }
+
+    function finishTrip() {
+      app.recording = false;
+      app.autoDrive = false;
+      const btn = document.getElementById('btnTrip');
+      btn.textContent = '▶ Start Trip Recording';
+      btn.className = 'btn btn-start';
+      document.getElementById('btnAutoDrive').classList.remove('on');
+      switchTab('review');
+    }
+
+    function runAutoTestDrive() {
+      app.realSensors = false;
+      if (!app.recording) toggleTrip();
+      app.autoDrive = true;
+      app.autoT = 0;
+      app.autoPotholeFired = false;
+      document.getElementById('btnAutoDrive').classList.add('on');
+      document.getElementById('sensorBadge').textContent = '● Running 18s Simulated Drive...';
+    }
+
+    // Touch Joystick
+    function updateTouchPad(e) {
+      const rect = padCanvas.getBoundingClientRect();
+      const cx = rect.width / 2, cy = rect.height / 2;
+      let dx = (e.clientX - rect.left - cx) / (cx - 10);
+      let dy = -(e.clientY - rect.top - cy) / (cy - 10);
+      const m = Math.hypot(dx, dy);
+      if (m > 1) { dx /= m; dy /= m; }
+      app.autoDrive = false;
+      app.rawLatG = dx * 1.05;
+      app.rawLonG = dy * 1.05;
+    }
+    padCanvas.addEventListener('pointerdown', e => { app.dragging = true; padCanvas.setPointerCapture(e.pointerId); updateTouchPad(e); });
+    padCanvas.addEventListener('pointermove', e => { if (app.dragging) updateTouchPad(e); });
+    padCanvas.addEventListener('pointerup', () => { app.dragging = false; app.rawLatG = 0; app.rawLonG = 0; });
+
+    // =========================================================================
+    // MAIN 60 FPS LOOP
+    // =========================================================================
+    let lastTs = performance.now();
+    let sampleAccum = 0;
+
+    function loop(now) {
+      const dt = Math.min(0.033, (now - lastTs) / 1000);
+      lastTs = now;
+
+      // Scripted 18-second simulated road test
+      if (app.autoDrive) {
+        app.autoT += dt;
+        const t = app.autoT;
+        if (t < 4.5) {
+          // Smooth launch + gentle curve
+          app.speedKmh = 20 + t * 9;
+          app.rawLonG = 0.25 * Math.sin((t / 4.5) * Math.PI);
+          app.rawLatG = 0.35 * Math.sin(Math.max(0, t - 1.5));
+        } else if (t < 6.0) {
+          // Road pothole test (filtered!)
+          app.speedKmh = 58;
+          app.rawLonG = 0; app.rawLatG = 0.08;
+          if (!app.autoPotholeFired) { app.autoPotholeFired = true; triggerPotholeTest(); }
+        } else if (t < 9.5) {
+          // Abrupt late brake + turn jab (triggers realistic spill!)
+          app.speedKmh = Math.max(24, 58 - (t - 6.0) * 14);
+          app.rawLonG = t < 7.1 ? -0.88 : -0.25;
+          app.rawLatG = t > 6.5 && t < 8.4 ? 0.78 : 0;
+        } else if (t < 15.5) {
+          // Textbook smooth trail-braking corner
+          app.speedKmh = 46 + Math.sin(t) * 6;
+          app.rawLonG = -0.35 * Math.sin(Math.min(1, (t - 9.5) / 2.5) * Math.PI);
+          app.rawLatG = -0.58 * Math.sin(Math.max(0, Math.min(1, (t - 10.6) / 4.2)) * Math.PI);
+        } else if (t < 17.8) {
+          // Smooth stop
+          app.speedKmh = Math.max(0, 44 * (1 - (t - 15.5) / 2.2));
+          app.rawLonG = -0.28; app.rawLatG = 0;
+        } else {
+          app.rawLonG = 0; app.rawLatG = 0; app.speedKmh = 0;
+          finishTrip();
+        }
+        document.getElementById('speedBadge').textContent = `${Math.round(app.speedKmh)} km/h • Simulating (${Math.min(18, Math.floor(t))}s / 18s)`;
+      }
+
+      // Apply Phone-Mount Vibration Low-Pass Filter
+      app.prevLatG = app.latG;
+      app.prevLonG = app.lonG;
+      app.latG += (app.rawLatG - app.latG) * app.filterAlpha;
+      app.lonG += (app.rawLonG - app.lonG) * app.filterAlpha;
+
+      const jLat = (app.latG - app.prevLatG) / Math.max(dt, 0.008);
+      const jLon = (app.lonG - app.prevLonG) / Math.max(dt, 0.008);
+      const jerkMag = Math.hypot(jLat, jLon);
+      const totG = Math.hypot(app.latG, app.lonG);
+
+      // Slosh physics (~3.2 Hz cup harmonics)
+      const k = 32.0, damp = 3.5;
+      const fx = -app.latG * 0.24 - jLat * 0.020;
+      const fy = -app.lonG * 0.24 - jLon * 0.020;
+      app.velX += (k * (fx - app.sloshX) - damp * app.velX) * dt;
+      app.velY += (k * (fy - app.sloshY) - damp * app.velY) * dt;
+      app.sloshX += app.velX * dt;
+      app.sloshY += app.velY * dt;
+      app.ripple = Math.max(app.ripple * Math.pow(0.22, dt), Math.min(0.045, jerkMag * 0.004));
+
+      if (app.spillCooldown > 0) app.spillCooldown -= dt;
+      if (app.spillFlash > 0) app.spillFlash = Math.max(0, app.spillFlash - dt * 2.4);
+
+      const peakH = app.water + Math.hypot(app.sloshX, app.sloshY) + app.ripple * 0.5;
+      let spilledNow = false;
+      if (peakH > 0.99 && app.spillCooldown <= 0 && app.water > 0.24) {
+        spilledNow = true;
+        app.spills++;
+        app.water = Math.max(0.24, app.water - 0.04);
+        app.spillCooldown = 0.55;
+        app.spillFlash = 1.0;
+        playSplashSound();
+
+        if (app.recording) {
+          const sec = ((Date.now() - app.tripStart) / 1000).toFixed(1);
+          const dir = Math.abs(app.lonG) > Math.abs(app.latG)
+            ? (app.lonG < 0 ? 'Hard Braking Spike' : 'Abrupt Acceleration')
+            : (app.latG > 0 ? 'Sharp Right Corner Jerk' : 'Sharp Left Corner Jerk');
+          const advice = app.lonG < -0.45
+            ? 'Start progressive braking 15m earlier in a straight line before turning the steering wheel.'
+            : 'Smooth out initial steering turn-in so chassis weight transfers gradually onto the outside tires.';
+          app.tripPins.push({
+            sec, dir, advice,
+            latG: app.latG, lonG: app.lonG, jerk: jerkMag,
+            speed: Math.round(app.speedKmh)
+          });
+        }
+      }
+
+      // Smoothness running score
+      const instSmooth = Math.max(25, 100 - jerkMag * 11 - (spilledNow ? 25 : 0));
+      app.smoothSum += instSmooth;
+      app.smoothSamples++;
+
+      if (app.recording) {
+        if (totG > app.peakG) app.peakG = totG;
+        sampleAccum += dt;
+        if (sampleAccum >= 0.08 || spilledNow) {
+          sampleAccum = 0;
+          app.tripPoints.push({ latG: app.latG, lonG: app.lonG, spill: spilledNow });
+        }
+      }
+
+      drawCup(now / 1000, peakH);
+      drawTouchPad();
+      updateHud(totG);
+      requestAnimationFrame(loop);
+    }
+
+    function drawCup(t, peakH) {
+      const w = cupCanvas.width, h = cupCanvas.height, cx = w / 2;
+      ctx.clearRect(0, 0, w, h);
+      const isSpill = app.spillFlash > 0.12;
+      const isWarn = peakH > 0.90;
+
+      if (app.topView) {
+        // TOP-DOWN INITIAL D SWIRLING RIM VIEW (Inspired by 1:00 video frame!)
+        const cy = h / 2, rOuter = 112, rInner = 98;
+        ctx.beginPath(); ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
+        ctx.fillStyle = '#111b30'; ctx.fill();
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = isSpill ? '#fb7185' : (isWarn ? '#f59e0b' : 'rgba(148,163,184,0.45)');
+        ctx.stroke();
+
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, rInner, 0, Math.PI * 2); ctx.clip();
+
+        // Swirling meniscus ellipse shifted toward slosh vector
+        const sx = app.sloshX * 190;
+        const sy = -app.sloshY * 190;
+        const grad = ctx.createRadialGradient(cx + sx * 0.7, cy + sy * 0.7, 14, cx + sx * 0.2, cy + sy * 0.2, rInner * 1.15);
+        if (isSpill) {
+          grad.addColorStop(0, '#fb7185'); grad.addColorStop(0.55, '#0284c7'); grad.addColorStop(1, '#0c1f3d');
+        } else if (isWarn) {
+          grad.addColorStop(0, '#f59e0b'); grad.addColorStop(0.5, '#0ea5e9'); grad.addColorStop(1, '#0c1f3d');
+        } else {
+          grad.addColorStop(0, '#67e8f9'); grad.addColorStop(0.55, '#0284c7'); grad.addColorStop(1, '#0b1c38');
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(cx - rInner, cy - rInner, rInner * 2, rInner * 2);
+
+        // Glowing swirling crest arc
+        ctx.beginPath();
+        const waveR = rInner * (0.62 + Math.min(0.36, Math.hypot(app.sloshX, app.sloshY) * 1.4));
+        for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.15) {
+          const wob = Math.sin(a * 4 + t * 10) * (3 + app.ripple * 110);
+          const px = cx + sx * 0.45 + Math.cos(a) * (waveR + wob);
+          const py = cy + sy * 0.45 + Math.sin(a) * (waveR + wob);
+          if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = isSpill ? '#fecdd3' : '#cffafe';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#34d399'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('▲ FRONT', cx, 20);
+        ctx.fillStyle = '#94a3b8'; ctx.fillText('BACK', cx, h - 10);
+        return;
+      }
+
+      // 360° SIDE CYLINDRICAL CUP VIEW
+      const topY = 48, botY = 248, rxTop = 84, rxBot = 70, ry = 18;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx - rxTop, topY);
+      ctx.lineTo(cx - rxBot, botY);
+      ctx.ellipse(cx, botY, rxBot, ry * 0.85, 0, Math.PI, 0, true);
+      ctx.lineTo(cx + rxTop, topY);
+      ctx.ellipse(cx, topY, rxTop, ry, 0, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.fillStyle = '#111b30';
+      ctx.fill();
+      ctx.clip();
+
+      const wGrad = ctx.createLinearGradient(0, topY, 0, botY);
+      if (isSpill) { wGrad.addColorStop(0, '#fb7185'); wGrad.addColorStop(0.35, '#f59e0b'); wGrad.addColorStop(1, '#0284c7'); }
+      else if (isWarn) { wGrad.addColorStop(0, '#f59e0b'); wGrad.addColorStop(0.35, '#22d3ee'); wGrad.addColorStop(1, '#1d4ed8'); }
+      else { wGrad.addColorStop(0, '#67e8f9'); wGrad.addColorStop(0.4, '#0ea5e9'); wGrad.addColorStop(1, '#1e40af'); }
+
+      ctx.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const u = i / 48;
+        const theta = (u - 0.5) * Math.PI;
+        const lvl = Math.max(0.05, Math.min(1.03, app.water + app.sloshY * Math.cos(theta) + app.sloshX * Math.sin(theta) + app.ripple * Math.sin(theta * 4 + t * 14)));
+        const y = botY - lvl * (botY - topY);
+        const halfW = rxBot + lvl * (rxTop - rxBot);
+        const x = cx + (u - 0.5) * 2 * halfW;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.lineTo(cx + rxTop, botY + 30); ctx.lineTo(cx - rxTop, botY + 30); ctx.closePath();
+      ctx.fillStyle = wGrad; ctx.fill();
+      ctx.restore();
+
+      ctx.beginPath(); ctx.ellipse(cx, topY, rxTop, ry, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = isSpill ? '#fb7185' : (isWarn ? '#f59e0b' : 'rgba(148,163,184,0.6)');
+      ctx.lineWidth = 3; ctx.stroke();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.roundRect(cx - rxBot, botY - 4, rxBot * 2, 26, [4, 4, 12, 12]); ctx.fill();
+    }
+
+    function drawTouchPad() {
+      const w = padCanvas.width, h = padCanvas.height, cx = w / 2, cy = h / 2, r = w / 2 - 10;
+      pCtx.clearRect(0, 0, w, h);
+      pCtx.strokeStyle = 'rgba(148,163,184,0.22)';
+      pCtx.beginPath(); pCtx.moveTo(cx, 6); pCtx.lineTo(cx, h - 6); pCtx.moveTo(6, cy); pCtx.lineTo(w - 6, cy); pCtx.stroke();
+      const px = cx + (app.latG / 1.05) * r;
+      const py = cy - (app.lonG / 1.05) * r;
+      pCtx.beginPath(); pCtx.arc(px, py, 8, 0, Math.PI * 2);
+      pCtx.fillStyle = app.spillFlash > 0.15 ? '#fb7185' : '#22d3ee';
+      pCtx.fill();
+    }
+
+    function updateHud(totG) {
+      const pct = Math.round((app.water / app.baseFill) * 100);
+      const sm = app.smoothSamples ? Math.round(app.smoothSum / app.smoothSamples) : 100;
+      document.getElementById('hWater').textContent = `${pct}%`;
+      document.getElementById('hSpills').textContent = app.spills;
+      document.getElementById('hSpills').style.color = app.spills === 0 ? 'var(--emerald)' : 'var(--rose)';
+      document.getElementById('hG').textContent = totG.toFixed(2);
+      document.getElementById('hSmooth').textContent = sm;
+    }
+
+    // =========================================================================
+    // POST-TRIP DEBRIEF & G-G FRICTION CIRCLE
+    // =========================================================================
+    function renderReview() {
+      if (app.tripPoints.length === 0) return;
+      const pct = Math.round((app.water / app.baseFill) * 100);
+      const sm = Math.max(40, Math.round(app.smoothSum / Math.max(1, app.smoothSamples)) - app.spills * 6);
+      const durSec = Math.max(1, Math.round((Date.now() - app.tripStart) / 1000));
+
+      document.getElementById('revHeader').textContent = `Completed Trip (${durSec}s • ${document.getElementById('selCar').value.toUpperCase()})`;
+      document.getElementById('revScore').textContent = `${sm}/100`;
+      document.getElementById('revScore').style.color = sm >= 85 ? 'var(--emerald)' : (sm >= 68 ? 'var(--amber)' : 'var(--rose)');
+      document.getElementById('rWater').textContent = `${pct}%`;
+      document.getElementById('rSpills').textContent = app.spills;
+      document.getElementById('rPotholes').textContent = app.potholesIgnored;
+      document.getElementById('rPeakG').textContent = `${app.peakG.toFixed(2)}G`;
+
+      // Draw G-G Circle
+      const w = ggCanvas.width, h = ggCanvas.height, cx = w / 2, cy = h / 2, r = w / 2 - 16;
+      gCtx.clearRect(0, 0, w, h);
+      [0.33, 0.66, 1].forEach(f => {
+        gCtx.beginPath(); gCtx.arc(cx, cy, r * f, 0, Math.PI * 2);
+        gCtx.strokeStyle = 'rgba(148,163,184,0.22)'; gCtx.stroke();
+      });
+      gCtx.beginPath(); gCtx.moveTo(cx, 10); gCtx.lineTo(cx, h - 10); gCtx.moveTo(10, cy); gCtx.lineTo(w - 10, cy); gCtx.stroke();
+
+      app.tripPoints.forEach(pt => {
+        const x = cx + (pt.latG / 1.0) * r;
+        const y = cy - (pt.lonG / 1.0) * r;
+        gCtx.beginPath(); gCtx.arc(x, y, pt.spill ? 5 : 2.3, 0, Math.PI * 2);
+        gCtx.fillStyle = pt.spill ? '#fb7185' : 'rgba(34, 211, 238, 0.7)';
+        gCtx.fill();
+      });
+
+      // Render Coaching Pins
+      const list = document.getElementById('pinList');
+      if (app.tripPins.length === 0) {
+        list.innerHTML = `<div class="pin-card good"><strong>🏆 Zero Spills Achieved!</strong><br/>Smooth progressive inputs across the entire trip (${app.potholesIgnored} road bumps safely filtered).</div>`;
+      } else {
+        list.innerHTML = app.tripPins.map((p, i) => `
+          <div class="pin-card">
+            <div style="font-weight:800; color:#fff;">Pin #${i + 1} • T+${p.sec}s (${p.speed} km/h) — ${p.dir}</div>
+            <div style="color:#fda4af; margin:3px 0;"><strong>WHAT:</strong> ${p.lonG.toFixed(2)}G lon / ${p.latG.toFixed(2)}G lat • Jerk ${p.jerk.toFixed(1)} G/s</div>
+            <div style="color:#a7f3d0;"><strong>HOW TO IMPROVE:</strong> ${p.advice}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function exportTripJson() {
+      const payload = {
+        app: 'HydroG Cup App-Only MVP',
+        car: document.getElementById('selCar').value,
+        waterRemainingPct: Math.round((app.water / app.baseFill) * 100),
+        spills: app.spills,
+        potholesFiltered: app.potholesIgnored,
+        peakG: Number(app.peakG.toFixed(2)),
+        pins: app.tripPins,
+        samples: app.tripPoints
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'hydrog_latest_trip.json';
+      a.click();
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
