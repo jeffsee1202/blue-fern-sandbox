@@ -513,6 +513,14 @@
             </select>
           </div>
           <div class="setting-row">
+            <span>Spill Sensitivity</span>
+            <select id="selSens" onchange="applySettings()">
+              <option value="0.75">Track (High-G Smooth)</option>
+              <option value="1.15" selected>Street Driving (Realistic)</option>
+              <option value="1.65">Extra Sensitive / Hand Test</option>
+            </select>
+          </div>
+          <div class="setting-row">
             <span>Pothole Z-Spike Gate</span>
             <label style="display:flex; align-items:center; gap:6px; font-weight:700; color:var(--emerald);">
               <input type="checkbox" id="chkPothole" checked /> Enabled
@@ -569,11 +577,13 @@
       autoDrive: false,
       autoT: 0,
       autoPotholeFired: false,
-      // Calibration & settings
-      restAx: 0, restAy: 0, restAz: 9.81,
-      baseFill: 0.82,
-      filterAlpha: 0.18, // stronger smoothing for phone dash mounts
-      sensScale: 1.0,
+      // Calibration & settings (3D rest gravity vector works flat OR upright!)
+      restG: { x: 0, y: 0, z: 9.81 },
+      lastRawA: { x: 0, y: 0, z: 9.81 },
+      hasCalibratedRest: false,
+      baseFill: 0.84,
+      filterAlpha: 0.26, // responsive yet filters dash buzz
+      sensScale: 1.15,
       // Motion state
       rawLatG: 0, rawLonG: 0,
       latG: 0, lonG: 0,
@@ -581,11 +591,12 @@
       speedKmh: 0,
       sloshX: 0, sloshY: 0, velX: 0, velY: 0,
       ripple: 0,
-      water: 0.82,
+      water: 0.84,
       spills: 0,
       potholesIgnored: 0,
       spillCooldown: 0,
       spillFlash: 0,
+      droplets: [],
       smoothSum: 0,
       smoothSamples: 0,
       dragging: false,
@@ -608,9 +619,11 @@
     function applySettings() {
       const car = document.getElementById('selCar').value;
       const mount = document.getElementById('selMount').value;
+      const userSens = parseFloat(document.getElementById('selSens').value || '1.15');
       app.baseFill = parseFloat(document.getElementById('selDiff').value);
-      app.filterAlpha = mount === 'phone' ? 0.16 : 0.34;
-      app.sensScale = car === 'suv' ? 1.18 : (car === 'coupe' ? 0.92 : 1.0);
+      app.filterAlpha = mount === 'phone' ? 0.26 : 0.42;
+      const carMul = car === 'suv' ? 1.15 : (car === 'coupe' ? 0.92 : 1.0);
+      app.sensScale = userSens * carMul;
       resetCup();
     }
 
@@ -659,13 +672,16 @@
       app.sloshX = 0; app.sloshY = 0;
       app.velX = 0; app.velY = 0;
       app.ripple = 0;
+      app.droplets = [];
+      app.spillFlash = 0;
       app.smoothSum = 0; app.smoothSamples = 0;
     }
 
     function calibrateRest() {
-      app.restAx = app.rawLatG * 9.81;
-      app.restAy = app.rawLonG * 9.81;
-      document.getElementById('speedBadge').textContent = `${Math.round(app.speedKmh)} km/h • Rest Leveled ✓`;
+      app.restG = { ...app.lastRawA };
+      app.hasCalibratedRest = true;
+      app.sloshX = 0; app.sloshY = 0; app.velX = 0; app.velY = 0;
+      document.getElementById('speedBadge').textContent = `${Math.round(app.speedKmh)} km/h • 3D Rest Leveled ✓`;
     }
 
     function triggerPotholeTest() {
@@ -715,20 +731,50 @@
     }
 
     function onDeviceMotion(e) {
-      const a = e.acceleration || e.accelerationIncludingGravity;
-      if (!a) return;
-      const ax = (a.x || 0) - (e.acceleration ? 0 : app.restAx);
-      const ay = (a.y || 0) - (e.acceleration ? 0 : app.restAy);
-      const az = Math.abs((a.z || 0) - (e.acceleration ? 0 : 9.81));
+      // Always prefer accelerationIncludingGravity so BOTH real car G-forces AND tilting/shaking in hand work!
+      const ag = e.accelerationIncludingGravity;
+      const al = e.acceleration;
+      if (!ag && !al) return;
 
-      // Pothole Z-spike gate (> 1.4G sudden vertical impulse)
-      if (document.getElementById('chkPothole').checked && az > 13.5) {
-        app.ripple = Math.max(app.ripple, 0.055);
+      const rx = (ag ? ag.x : al.x) || 0;
+      const ry = (ag ? ag.y : al.y) || 0;
+      const rz = (ag ? ag.z : al.z) || 0;
+      app.lastRawA = { x: rx, y: ry, z: rz };
+
+      // Auto-zero on the very first sensor packet so upright dash mount OR flat console works immediately
+      if (!app.hasCalibratedRest && ag) {
+        app.restG = { x: rx, y: ry, z: rz };
+        app.hasCalibratedRest = true;
+      }
+
+      // Compute delta acceleration relative to the calibrated 3D rest gravity vector
+      const dx = ag ? (rx - app.restG.x) : rx;
+      const dy = ag ? (ry - app.restG.y) : ry;
+      const dz = ag ? (rz - app.restG.z) : rz;
+
+      // Project onto the vertical axis (along restG) to detect pure vertical pothole impacts
+      const gMag = Math.hypot(app.restG.x, app.restG.y, app.restG.z) || 9.81;
+      const gx = app.restG.x / gMag, gy = app.restG.y / gMag, gz = app.restG.z / gMag;
+      const vertBump = Math.abs(dx * gx + dy * gy + dz * gz);
+
+      // Pothole vertical spike gate (> 1.8G sharp vertical impact only)
+      if (document.getElementById('chkPothole').checked && vertBump > 17.5) {
+        app.ripple = Math.max(app.ripple, 0.06);
         app.potholesIgnored++;
         return;
       }
-      app.rawLatG = (ax / 9.80665) * app.sensScale;
-      app.rawLonG = (ay / 9.80665) * app.sensScale;
+
+      // Determine whether phone is upright (mounted on dash: Y is vertical, Z is forward/back)
+      // or flat (laying on console: Z is vertical, Y is forward/back)
+      const isUpright = Math.abs(gy) > Math.abs(gz);
+      const latMs2 = dx;
+      const lonMs2 = isUpright ? -dz : dy;
+
+      app.rawLatG = (latMs2 / 9.80665) * app.sensScale;
+      app.rawLonG = (lonMs2 / 9.80665) * app.sensScale;
+
+      document.getElementById('speedBadge').textContent =
+        `${Math.round(app.speedKmh)} km/h • ${isUpright ? 'Upright' : 'Flat'} (${app.rawLatG.toFixed(2)}G, ${app.rawLonG.toFixed(2)}G)`;
     }
 
     // =========================================================================
@@ -842,28 +888,49 @@
       const jerkMag = Math.hypot(jLat, jLon);
       const totG = Math.hypot(app.latG, app.lonG);
 
-      // Slosh physics (~3.2 Hz cup harmonics)
-      const k = 32.0, damp = 3.5;
-      const fx = -app.latG * 0.24 - jLat * 0.020;
-      const fy = -app.lonG * 0.24 - jLon * 0.020;
+      // Slosh physics (~3.0 Hz realistic paper-cup harmonics — spills at ~0.38-0.45G or sharp 0.25G jerk!)
+      const k = 30.0, damp = 2.9;
+      const fx = -app.latG * 0.44 - jLat * 0.042;
+      const fy = -app.lonG * 0.44 - jLon * 0.042;
       app.velX += (k * (fx - app.sloshX) - damp * app.velX) * dt;
       app.velY += (k * (fy - app.sloshY) - damp * app.velY) * dt;
       app.sloshX += app.velX * dt;
       app.sloshY += app.velY * dt;
-      app.ripple = Math.max(app.ripple * Math.pow(0.22, dt), Math.min(0.045, jerkMag * 0.004));
+      app.ripple = Math.max(app.ripple * Math.pow(0.22, dt), Math.min(0.06, jerkMag * 0.006));
 
       if (app.spillCooldown > 0) app.spillCooldown -= dt;
-      if (app.spillFlash > 0) app.spillFlash = Math.max(0, app.spillFlash - dt * 2.4);
+      if (app.spillFlash > 0) app.spillFlash = Math.max(0, app.spillFlash - dt * 2.0);
 
-      const peakH = app.water + Math.hypot(app.sloshX, app.sloshY) + app.ripple * 0.5;
+      // Update overflowing water droplets
+      app.droplets.forEach(d => { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 260 * dt; d.alpha -= dt * 1.15; });
+      app.droplets = app.droplets.filter(d => d.alpha > 0 && d.y < 290);
+
+      const sloshMag = Math.hypot(app.sloshX, app.sloshY);
+      // Effective rim height scales gently so multiple spills remain possible even after losing some water
+      const effectiveBase = Math.max(app.water, app.baseFill - 0.10);
+      const peakH = effectiveBase + sloshMag + app.ripple * 0.65;
       let spilledNow = false;
-      if (peakH > 0.99 && app.spillCooldown <= 0 && app.water > 0.24) {
+      if (peakH > 0.985 && app.spillCooldown <= 0 && app.water > 0.30) {
         spilledNow = true;
         app.spills++;
-        app.water = Math.max(0.24, app.water - 0.04);
-        app.spillCooldown = 0.55;
+        app.water = Math.max(0.30, app.water - 0.04);
+        app.spillCooldown = 0.42;
         app.spillFlash = 1.0;
         playSplashSound();
+        if (navigator.vibrate) { try { navigator.vibrate(70); } catch (e) {} }
+
+        // Spawn visible overflowing water droplets from the spilling side of the rim!
+        const spillDirX = sloshMag > 0.01 ? (app.sloshX / sloshMag) : (Math.random() - 0.5);
+        for (let i = 0; i < 10; i++) {
+          app.droplets.push({
+            x: 160 + spillDirX * 78 + (Math.random() - 0.5) * 34,
+            y: 52 + (Math.random() - 0.5) * 10,
+            vx: spillDirX * (28 + Math.random() * 45) + (Math.random() - 0.5) * 24,
+            vy: -30 - Math.random() * 45,
+            r: 3 + Math.random() * 3,
+            alpha: 1.0
+          });
+        }
 
         if (app.recording) {
           const sec = ((Date.now() - app.tripStart) / 1000).toFixed(1);
@@ -950,6 +1017,11 @@
         ctx.fillStyle = '#34d399'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('▲ FRONT', cx, 20);
         ctx.fillStyle = '#94a3b8'; ctx.fillText('BACK', cx, h - 10);
+        if (app.spillFlash > 0.25) {
+          ctx.fillStyle = `rgba(251, 113, 133, ${Math.min(1, app.spillFlash * 1.2)})`;
+          ctx.font = '900 15px sans-serif';
+          ctx.fillText('💧 SPILL!', cx, cy + 5);
+        }
         return;
       }
 
@@ -992,6 +1064,25 @@
 
       ctx.fillStyle = '#1e293b';
       ctx.beginPath(); ctx.roundRect(cx - rxBot, botY - 4, rxBot * 2, 26, [4, 4, 12, 12]); ctx.fill();
+
+      // Render animated overflowing spill droplets pouring outside the cup rim!
+      app.droplets.forEach(d => {
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(103, 232, 249, ${d.alpha})`;
+        ctx.shadowColor = '#fb7185';
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      // Bold transient SPILL! callout badge right above rim
+      if (app.spillFlash > 0.25) {
+        ctx.fillStyle = `rgba(251, 113, 133, ${Math.min(1, app.spillFlash * 1.2)})`;
+        ctx.font = '900 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('💧 SPILL!', cx, 26);
+      }
     }
 
     function drawTouchPad() {
